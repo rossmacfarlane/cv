@@ -4,14 +4,18 @@ import Skills from './Skills';
 import Projects from './Projects';
 import School from './School';
 import Mail from './Mail';
+import Terminal from './Terminal';
 
-// Every app on the home screen. `colors` sets the icon's gradient.
+// Every app on the home screen. `colors` sets the icon's gradient;
+// `textIcon` shows the icon as text rather than an emoji; `laptop` opens
+// the app on the fake laptop instead of the phone.
 export const APPS = [
   { id: 'messages', name: 'Messages', icon: '💬', colors: ['#34d399', '#059669'], component: Messages },
   { id: 'career', name: 'Career', icon: '💼', colors: ['#818cf8', '#4f46e5'], component: Career },
   { id: 'skills', name: 'Skills', icon: '🧠', colors: ['#f472b6', '#db2777'], component: Skills },
   { id: 'projects', name: 'Projects', icon: '🚀', colors: ['#fbbf24', '#ea580c'], component: Projects },
   { id: 'school', name: 'School', icon: '🎓', colors: ['#38bdf8', '#0369a1'], component: School },
+  { id: 'terminal', name: 'Terminal', icon: '>_', textIcon: true, laptop: true, colors: ['#374151', '#030712'], component: Terminal },
   { id: 'mail', name: 'Mail', icon: '✉️', colors: ['#60a5fa', '#2563eb'], component: Mail },
 ];
 

@@ -7,7 +7,7 @@ const currentJob = cvData.experience.find((job) => job.endDate === 'Present');
 const AppIcon = ({ app, onOpen, badge }) => (
   <button type="button" className="app-icon" onClick={() => onOpen(app.id)}>
     <span
-      className="app-icon-tile"
+      className={`app-icon-tile ${app.textIcon ? 'text-icon' : ''}`}
       style={{ background: `linear-gradient(145deg, ${app.colors[0]}, ${app.colors[1]})` }}
       aria-hidden="true"
     >
