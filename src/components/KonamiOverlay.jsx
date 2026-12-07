@@ -1,25 +1,39 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
+import MatrixRain from './MatrixRain';
 
-const PLAY_URL = `${import.meta.env.BASE_URL}play/`;
-const DELAY_MS = 1600;
+// `?konami` tells Play mode to open the Terminal in Matrix mode.
+const PLAY_URL = `${import.meta.env.BASE_URL}play/?konami#terminal`;
+const DELAY_MS = 5200;
 
-// Shown after the Konami code on the classic site, then off to Play mode.
+const LINES = ['Wake up, Neo…', 'The Matrix has you…', 'Follow the white rabbit.'];
+
+// Shown after the Konami code on the classic site: digital rain, a few
+// lines from the film, then off to the Terminal in Play mode.
 const KonamiOverlay = () => {
+  const go = useCallback(() => window.location.assign(PLAY_URL), []);
+
   useEffect(() => {
-    const id = setTimeout(() => window.location.assign(PLAY_URL), DELAY_MS);
-    return () => clearTimeout(id);
-  }, []);
+    const id = setTimeout(go, DELAY_MS);
+    // Any key or click skips ahead.
+    window.addEventListener('keydown', go);
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener('keydown', go);
+    };
+  }, [go]);
 
   return (
-    <div className="konami-overlay" role="alert">
-      <div className="konami-box">
-        <p className="konami-emoji" aria-hidden="true">🎮</p>
-        <p className="konami-title">Cheat code accepted</p>
-        <p className="konami-text">+30 lives. Loading Play mode…</p>
-        <div className="konami-bar" aria-hidden="true">
-          <span />
-        </div>
+    <div className="konami-overlay" role="alert" onClick={go}>
+      <MatrixRain />
+      <div className="konami-lines">
+        {LINES.map((line, i) => (
+          <p key={line} className="konami-line" style={{ '--chars': line.length, '--delay': `${0.8 + i * 1.3}s` }}>
+            {line}
+          </p>
+        ))}
+        <p className="konami-rabbit" aria-hidden="true">🐇</p>
       </div>
+      <p className="konami-skip">Click or press any key to skip</p>
     </div>
   );
 };

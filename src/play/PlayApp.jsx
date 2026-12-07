@@ -16,6 +16,9 @@ const CLASSIC_URL = import.meta.env.BASE_URL;
 // button closes it and links can open an app directly.
 const appFromHash = () => findApp(window.location.hash.slice(1))?.id ?? null;
 
+// The classic site's Konami code sends people here with `?konami`.
+const cameFromKonami = () => new URLSearchParams(window.location.search).has('konami');
+
 const PlayApp = () => {
   const now = useClock();
   const [appId, setAppId] = useState(appFromHash);
@@ -53,7 +56,19 @@ const PlayApp = () => {
 
   // Konami code in Play mode: the Terminal, in the hidden Matrix theme.
   // Keyboard only, since swipes and taps already do things on the phone.
-  const [secretRuns, setSecretRuns] = useState(0);
+  const [secretRuns, setSecretRuns] = useState(() => {
+    if (!cameFromKonami()) return 0;
+    saveTheme('matrix');
+    return 1;
+  });
+
+  // Tidy `?konami` out of the address bar, so a refresh doesn't replay it.
+  useEffect(() => {
+    if (!cameFromKonami()) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('konami');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }, []);
   useKonami(
     useCallback(() => {
       saveTheme('matrix');

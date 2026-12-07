@@ -41,10 +41,15 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [x] Terminal opens on a **fake laptop** plugged into the phone by a cable (full-screen terminal window on smaller screens)
 - [x] Terminal **themes**: Dracula, One Dark, Monokai, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, GitHub (plus a hidden one); remembered between visits
 - [x] `/help` (and `?`, `man`), and "did you mean…?" for typos
-- [x] Konami code (↑↑↓↓←→←→BA) on the classic site jumps into Play mode; on phones, swipe the arrows then tap twice. In Play mode it opens the Terminal in the hidden Matrix theme. Hints: the `konami` terminal command and a note in the browser console
+- [x] Konami code (↑↑↓↓←→←→BA; on phones swipe the arrows then tap twice): Matrix digital rain fills the screen, "Wake up, Neo…" types out, then it lands in the Terminal in Matrix mode, where the rain settles behind the text. In Play mode the code (keyboard) goes straight to the Matrix terminal. Hints: the `konami` terminal command and a note in the browser console
 - [ ] Wallpaper picker (and a light mode for apps)
 - [ ] Optional sounds and haptics (off by default)
 - [ ] More hidden easter eggs (e.g. long-press the profile widget)
+- [ ] **Achievements**: a little toast for each secret found, and "3/8 secrets found" somewhere to tempt people to find the rest
+- [ ] **Mini-game in the terminal**: `play snake` (or similar) with a high score
+- [ ] **"Do a barrel roll"**: type it (or a terminal command) and the classic site spins 360°
+- [ ] **Gravity mode**: everything on the classic site falls to the bottom and can be dragged around
+- [ ] **8-bit mode**: the classic site turns into a retro pixel-art version
 - [ ] A **Photos** app (life outside work, if you want to share any)
 - [ ] A **Music** app ("what I'm listening to while coding")
 

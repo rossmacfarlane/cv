@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import MatrixRain from '../../components/MatrixRain';
 import { cvData } from '../../data/cvData';
 import { completeCommand, runCommand } from './terminalCommands';
 import { THEMES, findTheme, loadTheme, saveTheme, themeStyle } from './terminalThemes';
@@ -137,48 +138,52 @@ const Terminal = ({ openApp, goHome, secret = false }) => {
         </button>
       </div>
 
-      <div
-        className="term-scroll"
-        ref={scrollRef}
-        onClick={() => window.getSelection()?.isCollapsed && inputRef.current?.focus()}
-      >
-        <div className="term-output" aria-live="polite">
-          {output.map((line, i) =>
-            line.prompt ? (
-              <div key={i} className="term-line">
-                <Prompt /> {line.text}
-              </div>
-            ) : (
-              <Line key={i} line={line} />
-            ),
-          )}
-        </div>
-
-        <form
-          className="term-input-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run(input);
-          }}
+      <div className={`term-body ${secret ? 'intro' : ''}`}>
+        {/* Digital rain behind the text in the Matrix theme */}
+        {theme === 'matrix' && <MatrixRain className="term-rain" fontSize={15} />}
+        <div
+          className="term-scroll"
+          ref={scrollRef}
+          onClick={() => window.getSelection()?.isCollapsed && inputRef.current?.focus()}
         >
-          <label htmlFor="term-input">
-            <Prompt />
-          </label>
-          <input
-            id="term-input"
-            ref={inputRef}
-            className="term-input"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onKeyDown}
-            autoComplete="off"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="send"
-            aria-label="Terminal command"
-          />
-        </form>
+          <div className="term-output" aria-live="polite">
+            {output.map((line, i) =>
+              line.prompt ? (
+                <div key={i} className="term-line">
+                  <Prompt /> {line.text}
+                </div>
+              ) : (
+                <Line key={i} line={line} />
+              ),
+            )}
+          </div>
+
+          <form
+            className="term-input-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              run(input);
+            }}
+          >
+            <label htmlFor="term-input">
+              <Prompt />
+            </label>
+            <input
+              id="term-input"
+              ref={inputRef}
+              className="term-input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={onKeyDown}
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="send"
+              aria-label="Terminal command"
+            />
+          </form>
+        </div>
       </div>
 
       <div className="term-shortcuts">
