@@ -247,8 +247,9 @@ const commands = {
   konami: () => ({
     lines: [
       { text: '↑ ↑ ↓ ↓ ← → ← → B A', tone: 'accent' },
-      'Try it on the classic CV (or swipe it on a phone), or on the home screen here. 😉',
+      'Cheat code accepted. Entering the Matrix… 🐇',
     ],
+    action: { cheatCode: true },
   }),
 };
 

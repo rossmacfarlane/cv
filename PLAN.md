@@ -41,7 +41,7 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [x] Terminal opens on a **fake laptop** plugged into the phone by a cable (full-screen terminal window on smaller screens)
 - [x] Terminal **themes**: Dracula, One Dark, Monokai, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, GitHub (plus a hidden one); remembered between visits
 - [x] `/help` (and `?`, `man`), and "did you mean…?" for typos
-- [x] Konami code (↑↑↓↓←→←→BA; on phones swipe the arrows then tap twice): Matrix digital rain fills the screen, "Wake up, Neo…" types out, then it lands in the Terminal in Matrix mode, where the rain settles behind the text. In Play mode the code (keyboard) goes straight to the Matrix terminal. Hints: the `konami` terminal command and a note in the browser console
+- [x] Konami code (↑↑↓↓←→←→BA on a keyboard; **on phones, tap the RM logo 7 times**, Android developer-options style, with a "You are now 3 steps away from being a developer" countdown). Matrix digital rain fills the screen, "Wake up, Neo…" types out, then it lands in the Terminal in Matrix mode. The `konami` terminal command triggers it too. (A swipe version also exists but is unreliable on real phones.)
 - [ ] Wallpaper picker (and a light mode for apps)
 - [ ] Optional sounds and haptics (off by default)
 - [ ] More hidden easter eggs (e.g. long-press the profile widget)

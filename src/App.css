@@ -821,6 +821,26 @@
 }
 
 /* Print / PDF styles */
+/* Android-style toast for the 7-taps-on-the-logo easter egg */
+.dev-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+  z-index: 1050;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 18px;
+  transform: translateX(-50%);
+  border-radius: 24px;
+  background: #3c3c3c;
+  color: #fff;
+  font-family: Roboto, var(--font-family);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  animation: konami-fade 200ms ease-out both;
+}
+
 /* Achievements counter (Contact section) */
 .secrets-counter {
   display: inline-block;

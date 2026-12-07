@@ -16,13 +16,11 @@ import './App.css';
 
 function App() {
   const [cheatCode, setCheatCode] = useState(false);
-  useKonami(
-    useCallback(() => {
-      unlock('konami');
-      setCheatCode(true);
-    }, []),
-    { touch: true },
-  );
+  const startCheatCode = useCallback(() => {
+    unlock('konami');
+    setCheatCode(true);
+  }, []);
+  useKonami(startCheatCode, { touch: true });
 
   useEffect(() => {
     checkNightOwl();
@@ -39,7 +37,8 @@ function App() {
 
   return (
     <div className="App">
-      <Header />
+      {/* Tapping the logo 7 times also starts it, for phones */}
+      <Header onSecret={startCheatCode} />
       <main>
         <About />
         <Experience />

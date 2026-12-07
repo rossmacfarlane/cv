@@ -82,15 +82,14 @@ const PlayApp = () => {
     url.searchParams.delete('konami');
     window.history.replaceState(null, '', url.pathname + url.search + url.hash);
   }, []);
-  useKonami(
-    useCallback(() => {
-      unlock('konami');
-      saveTheme('matrix');
-      setLocked(false);
-      setSecretRuns((n) => n + 1);
-      if (appFromHash() !== 'terminal') openApp('terminal');
-    }, [openApp]),
-  );
+  const startCheatCode = useCallback(() => {
+    unlock('konami');
+    saveTheme('matrix');
+    setLocked(false);
+    setSecretRuns((n) => n + 1);
+    if (appFromHash() !== 'terminal') openApp('terminal');
+  }, [openApp]);
+  useKonami(startCheatCode);
 
   useEffect(() => {
     if (!appId) return undefined;
@@ -111,7 +110,13 @@ const PlayApp = () => {
           <>
             <Laptop>
               {/* A new key restarts the terminal so it picks up the Matrix theme */}
-              <AppComponent key={secretRuns} openApp={openApp} goHome={goHome} secret={secretRuns > 0} />
+              <AppComponent
+                key={secretRuns}
+                openApp={openApp}
+                goHome={goHome}
+                secret={secretRuns > 0}
+                onCheatCode={startCheatCode}
+              />
             </Laptop>
             <Cable deskRef={deskRef} />
           </>

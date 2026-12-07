@@ -44,7 +44,7 @@ const SECRET_WELCOME = [
   '',
 ];
 
-const Terminal = ({ openApp, goHome, secret = false }) => {
+const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
   const [output, setOutput] = useState(secret ? [...SECRET_WELCOME, ...WELCOME] : WELCOME);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState([]);
@@ -87,6 +87,7 @@ const Terminal = ({ openApp, goHome, secret = false }) => {
     // Give the reply a moment on screen before switching away.
     if (action?.open) setTimeout(() => openApp(action.open), 500);
     if (action?.exit) setTimeout(goHome, 400);
+    if (action?.cheatCode) setTimeout(() => onCheatCode?.(), 900);
   };
 
   const onKeyDown = (e) => {
