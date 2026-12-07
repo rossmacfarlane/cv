@@ -89,6 +89,22 @@
   border-color: var(--border-secondary);
 }
 
+.nav-play {
+  background: var(--accent-gradient);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: box-shadow var(--transition-fast);
+}
+
+.nav-play:hover {
+  box-shadow: var(--shadow-glow);
+}
+
 .nav-toggle {
   display: none;
   flex-direction: column;

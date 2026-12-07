@@ -1,0 +1,59 @@
+# CV Site Plan
+
+A running checklist of improvements. Tick items off as they ship, and add new ideas to the backlog at the bottom.
+
+There are two versions of the site, and both read from `src/data/cvData.js`:
+
+- **Classic** (`/cv/`): the professional CV.
+- **Play** (`/cv/play/`): the creative version, a pretend phone you unlock and explore.
+
+---
+
+## Done
+
+- [x] Shrink the profile photo, add a sitemap, and remove leftover template files (PR #1)
+- [x] Deploy workflow: Node 24, newer actions, lint before build (PR #1)
+- [x] Pages source switched to GitHub Actions
+
+## Phase 1: Groundwork
+
+- [x] Second page at `/cv/play/` (Vite multi-page build, same CV data)
+- [x] "Play" link in the classic site header, and a "Classic CV" app to get back
+
+## Phase 2: The phone
+
+- [x] Lock screen with the time in Scotland and a notification; swipe up or tap to unlock
+- [x] Home screen with a profile widget, app grid, and dock
+- [x] **Messages**: an "about me" chat that types itself out, with quick-reply questions
+- [x] **Career**: job timeline with logos; tap a job for details
+- [x] **Skills**: tap a skill to see where it was used
+- [x] **Projects**: gallery of cards; tap one for details
+- [x] **School**: education
+- [x] **Mail**: compose an email, plus LinkedIn and GitHub links
+- [x] Phone frame on desktop, full screen on mobile
+- [x] Browser back button closes an app, and links like `/cv/play/#career` open an app directly
+- [x] Respects "reduce motion" settings
+
+## Phase 3: Fun extras
+
+- [ ] **Terminal app**: type `whoami`, `skills`, `experience`, `contact`, `help`
+- [ ] Konami code on the classic site jumps into Play mode
+- [ ] Wallpaper picker (and a light mode for apps)
+- [ ] Optional sounds and haptics (off by default)
+- [ ] More hidden easter eggs (e.g. long-press the profile widget)
+- [ ] A **Photos** app (life outside work, if you want to share any)
+- [ ] A **Music** app ("what I'm listening to while coding")
+
+## Phase 4: Classic site polish
+
+- [ ] Real downloadable PDF of the CV (instead of the print dialog)
+- [ ] 1200×630 preview image for links shared on LinkedIn/Slack
+- [ ] Content refresh (last updated July 2026)
+- [ ] Privacy-friendly visitor stats, to see if anyone uses Play mode
+- [ ] Light/dark theme toggle
+
+## Backlog: other creative ideas
+
+- [ ] Terminal-only version of the CV
+- [ ] Explorable map: walk around a little Scotland-style map, with a building for each job
+- [ ] Choose-your-own-path story: "It's 2009, you're a junior developer…"

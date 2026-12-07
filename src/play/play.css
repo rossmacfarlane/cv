@@ -1,0 +1,966 @@
+/* Play mode: the CV as a pretend phone. Dark only for now (light mode is on the plan). */
+
+:root {
+  --page-bg: #07070c;
+  --screen-bg: #0b0b12;
+  --surface: #17171f;
+  --surface-2: #22222c;
+  --text: #f5f5f7;
+  --text-muted: #9a9aa6;
+  --accent: #818cf8;
+  --bubble-me: #4f46e5;
+  --radius: 14px;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* ---------- Page and phone frame (desktop) ---------- */
+
+.play-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 64px;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(129, 140, 248, 0.18), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(244, 114, 182, 0.14), transparent 45%),
+    var(--page-bg);
+}
+
+.play-aside {
+  max-width: 260px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.play-aside-title {
+  color: var(--text);
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.phone {
+  position: relative;
+  height: min(844px, calc(100dvh - 48px));
+  aspect-ratio: 390 / 844;
+  border-radius: 54px;
+  padding: 12px;
+  background: #1c1c22;
+  box-shadow:
+    0 0 0 2px #3a3a44,
+    0 30px 80px rgba(0, 0, 0, 0.6);
+  flex-shrink: 0;
+}
+
+.phone-island {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  width: 110px;
+  height: 32px;
+  transform: translateX(-50%);
+  background: #000;
+  border-radius: 20px;
+  z-index: 30;
+}
+
+.phone-screen {
+  position: relative;
+  height: 100%;
+  border-radius: 42px;
+  overflow: hidden;
+  background: var(--screen-bg);
+  isolation: isolate;
+}
+
+/* ---------- Status bar ---------- */
+
+.status-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 54px;
+  padding: 18px 30px 0 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-size: 15px;
+  font-weight: 600;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-top: 3px;
+}
+
+/* ---------- Wallpaper (lock and home screens) ---------- */
+
+.lock-screen,
+.home-screen {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 10%, #6d28d9 0%, transparent 50%),
+    radial-gradient(circle at 90% 35%, #db2777 0%, transparent 45%),
+    radial-gradient(circle at 30% 95%, #0ea5e9 0%, transparent 50%),
+    #1e1b4b;
+}
+
+/* ---------- Lock screen ---------- */
+
+.lock-screen {
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 90px 16px 28px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: transform 280ms ease, opacity 280ms ease;
+}
+
+.lock-screen.leaving {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.lock-clock {
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.lock-date {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.lock-time {
+  margin: 0;
+  font-size: clamp(64px, 22vw, 88px);
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.05;
+}
+
+.notification {
+  margin-top: 28px;
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: rgba(30, 30, 40, 0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: drop-in 500ms 400ms ease-out both;
+}
+
+.notification-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.notification-text p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.notification-head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.notification-head span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.lock-hint {
+  margin-top: auto;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  animation: nudge 2.4s ease-in-out infinite;
+}
+
+/* ---------- Home screen ---------- */
+
+.home-screen {
+  display: flex;
+  flex-direction: column;
+  padding: 70px 18px 18px;
+  transition: transform 300ms ease, filter 300ms ease;
+}
+
+.home-screen.behind {
+  transform: scale(0.94);
+  filter: brightness(0.6);
+}
+
+.widget {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  text-align: left;
+}
+
+.widget-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  flex-shrink: 0;
+}
+
+.widget-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.widget-text strong {
+  font-size: 17px;
+}
+
+.widget-meta {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px 8px;
+  margin-top: 28px;
+}
+
+.app-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.app-icon-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  font-size: 30px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: transform 150ms ease;
+}
+
+.app-icon:hover .app-icon-tile {
+  transform: translateY(-2px);
+}
+
+.app-icon:active .app-icon-tile {
+  transform: scale(0.92);
+}
+
+.app-icon-label {
+  font-size: 12px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.app-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  animation: pop 400ms 600ms ease-out both;
+}
+
+.dock {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-around;
+  padding: 14px 10px 10px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.dock .app-icon-label {
+  /* Visually hidden, still read by screen readers */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- App window ---------- */
+
+.app-window {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: var(--screen-bg);
+  animation: app-open 280ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  padding: 58px 12px 10px;
+  border-bottom: 1px solid var(--surface-2);
+}
+
+.app-back,
+.app-header-spacer {
+  flex: 1;
+}
+
+.app-back {
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 16px;
+  padding: 6px;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.app-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px 40px;
+}
+
+.home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 20px;
+  border: 0;
+  background: none;
+  z-index: 15;
+}
+
+.home-indicator::after {
+  content: '';
+  position: absolute;
+  inset: 7px 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Shared bits ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  font-size: 13px;
+}
+
+.chip-button.selected {
+  background: var(--bubble-me);
+  border-color: var(--accent);
+}
+
+.card,
+.sheet {
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.sheet {
+  position: sticky;
+  bottom: 0;
+  margin-top: 16px;
+  border: 1px solid var(--surface-2);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+  animation: slide-up 240ms ease-out both;
+}
+
+.sheet p {
+  margin: 0 0 8px;
+  line-height: 1.45;
+}
+
+.sheet-close {
+  float: right;
+  width: 28px;
+  height: 28px;
+  margin: -4px -4px 0 8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.sheet-title {
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.sheet-links {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.link-button {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  padding: 0;
+}
+
+/* ---------- Messages ---------- */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.chat-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.chat-contact img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.chat-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bubble {
+  max-width: 80%;
+  padding: 9px 13px;
+  border-radius: 18px;
+  line-height: 1.4;
+  font-size: 15px;
+  animation: pop 220ms ease-out both;
+}
+
+.bubble.ross {
+  align-self: flex-start;
+  background: var(--surface-2);
+  border-bottom-left-radius: 6px;
+}
+
+.bubble.me {
+  align-self: flex-end;
+  background: var(--bubble-me);
+  border-bottom-right-radius: 6px;
+}
+
+.bubble-action {
+  display: block;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.bubble.typing {
+  display: flex;
+  gap: 4px;
+  padding: 13px 14px;
+}
+
+.bubble.typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: blink 1s infinite;
+}
+
+.bubble.typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.bubble.typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.chat-end {
+  height: 1px;
+}
+
+.quick-replies {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.quick-replies button {
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.quick-replies button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Career ---------- */
+
+.career-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.job {
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.job-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.job-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.job-logo-initials {
+  display: grid;
+  place-items: center;
+  color: #111;
+  font-weight: 700;
+}
+
+.job-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.job-heading strong {
+  font-size: 15px;
+}
+
+.job-heading .muted {
+  font-size: 12px;
+}
+
+.chevron {
+  font-size: 22px;
+  color: var(--text-muted);
+  transition: transform 200ms ease;
+}
+
+.job.open .chevron {
+  transform: rotate(90deg);
+}
+
+.job-details {
+  padding: 0 14px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.job-details p {
+  margin: 0 0 10px;
+}
+
+.job-details ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+}
+
+.job-details li {
+  margin-bottom: 4px;
+}
+
+.job-role-title {
+  font-weight: 600;
+}
+
+/* ---------- Skills ---------- */
+
+.skills > .muted {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.skill-group {
+  margin-bottom: 18px;
+}
+
+.skill-group h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+/* ---------- Projects ---------- */
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.project-cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  font-size: 32px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.9);
+  transition: transform 150ms ease;
+}
+
+.project-card.selected .project-cover {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.project-card:active .project-cover {
+  transform: scale(0.96);
+}
+
+.project-name {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+/* ---------- School ---------- */
+
+.school .card h2 {
+  margin: 12px 0 4px;
+  font-size: 18px;
+}
+
+.school .card p {
+  margin: 0 0 8px;
+  line-height: 1.45;
+  font-size: 14px;
+}
+
+/* ---------- Mail ---------- */
+
+.mail {
+  display: flex;
+  flex-direction: column;
+}
+
+.mail-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--surface-2);
+  font-size: 15px;
+}
+
+.mail-row input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  outline: none;
+}
+
+.mail-body {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--surface-2);
+  border-radius: var(--radius);
+  background: var(--surface);
+  resize: vertical;
+  font-size: 15px;
+}
+
+.mail-send {
+  margin-top: 12px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bubble-me);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.mail-note {
+  font-size: 12px;
+  text-align: center;
+}
+
+.mail-links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 8px;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes app-open {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Phones: the screen IS the phone ---------- */
+
+@media (max-width: 600px) {
+  .play-page {
+    display: block;
+    padding: 0;
+  }
+
+  .play-aside,
+  .phone-island,
+  .status-bar {
+    display: none;
+  }
+
+  .phone {
+    height: 100dvh;
+    width: 100%;
+    aspect-ratio: auto;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .phone-screen {
+    border-radius: 0;
+  }
+
+  .lock-screen {
+    padding-top: calc(48px + env(safe-area-inset-top));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .home-screen {
+    padding-top: calc(24px + env(safe-area-inset-top));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .app-header {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+
+  .app-body {
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+
+  .home-indicator {
+    bottom: calc(4px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Short desktop windows: hide the side text so the phone has room. */
+@media (min-width: 601px) and (max-width: 860px) {
+  .play-aside {
+    display: none;
+  }
+}

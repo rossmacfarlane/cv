@@ -79,6 +79,13 @@ const Header = () => {
           </ul>
 
           <div className="nav-actions">
+            <a
+              className="nav-play"
+              href={`${import.meta.env.BASE_URL}play/`}
+              title="The fun version of this CV"
+            >
+              ✨ Play
+            </a>
             <button
               type="button"
               className="nav-print"
