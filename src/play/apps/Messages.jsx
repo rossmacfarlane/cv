@@ -55,6 +55,30 @@ const QUESTIONS = [
 ];
 
 const typingTime = (text) => 450 + Math.min(text.length * 14, 1200);
+const fromRoss = (msg) => ({ ...msg, from: 'ross' });
+
+// Keep the conversation for a while, so reopening Messages carries on
+// where you left off instead of starting again.
+const SAVE_KEY = 'play-messages';
+const KEEP_FOR_MS = 10 * 60 * 1000;
+
+const loadChat = () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SAVE_KEY));
+    if (saved && Date.now() - saved.savedAt < KEEP_FOR_MS) return saved;
+  } catch {
+    // Storage can be blocked (e.g. private browsing); just start fresh.
+  }
+  return null;
+};
+
+const saveChat = (transcript, asked) => {
+  try {
+    sessionStorage.setItem(SAVE_KEY, JSON.stringify({ transcript, asked, savedAt: Date.now() }));
+  } catch {
+    // Not saving is fine; the chat just starts fresh next time.
+  }
+};
 
 // Show a typing indicator, then each message, one after another.
 const queueMessages = (list, timers, setTyping, setMessages) => {
@@ -65,7 +89,7 @@ const queueMessages = (list, timers, setTyping, setMessages) => {
     timers.push(
       setTimeout(() => {
         setTyping(false);
-        setMessages((m) => [...m, { ...msg, from: 'ross' }]);
+        setMessages((m) => [...m, fromRoss(msg)]);
       }, delay),
     );
     delay += 200;
@@ -74,26 +98,32 @@ const queueMessages = (list, timers, setTyping, setMessages) => {
 
 const Messages = ({ openApp }) => {
   const reduced = prefersReducedMotion();
-  const [messages, setMessages] = useState(() => (reduced ? INTRO.map((m) => ({ ...m, from: 'ross' })) : []));
+  const [saved] = useState(loadChat);
+  // Everything that has been said, including replies still being "typed".
+  // Saved as a whole, so leaving mid-reply still shows the reply next time.
+  const [startingTranscript] = useState(() => saved?.transcript ?? INTRO.map(fromRoss));
+  const transcript = useRef(startingTranscript);
+  const [messages, setMessages] = useState(saved || reduced ? startingTranscript : []);
   const [typing, setTyping] = useState(false);
-  const [asked, setAsked] = useState([]);
+  const [asked, setAsked] = useState(saved?.asked ?? []);
   const timers = useRef([]);
   const endRef = useRef(null);
 
   // Ross "types" each message in turn.
   const say = (list) => {
-    if (reduced) setMessages((m) => [...m, ...list.map((msg) => ({ ...msg, from: 'ross' }))]);
+    if (reduced) setMessages((m) => [...m, ...list.map(fromRoss)]);
     else queueMessages(list, timers.current, setTyping, setMessages);
   };
 
   useEffect(() => {
     const pending = timers.current;
-    if (!reduced) queueMessages(INTRO, pending, setTyping, setMessages);
+    saveChat(transcript.current, saved?.asked ?? []);
+    if (!saved && !reduced) queueMessages(INTRO, pending, setTyping, setMessages);
     return () => {
       pending.forEach(clearTimeout);
       pending.length = 0;
     };
-  }, [reduced]);
+  }, [reduced, saved]);
 
   useEffect(() => {
     // Scroll only the app, not the whole page.
@@ -104,8 +134,12 @@ const Messages = ({ openApp }) => {
   const introDone = messages.length >= INTRO.length;
   const busy = typing || !introDone;
   const ask = (question) => {
-    setAsked((a) => [...a, question.id]);
-    setMessages((m) => [...m, { from: 'me', text: question.ask }]);
+    const mine = { from: 'me', text: question.ask };
+    const nowAsked = [...asked, question.id];
+    transcript.current = [...transcript.current, mine, ...question.reply.map(fromRoss)];
+    saveChat(transcript.current, nowAsked);
+    setAsked(nowAsked);
+    setMessages((m) => [...m, mine]);
     say(question.reply);
   };
 
