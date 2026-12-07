@@ -1,37 +1,37 @@
 import { cvData } from '../data/cvData';
-import Timeline from './Timeline';
-import { useEffect } from 'react';
-import { initStaggerAnimation } from '../utils/animations';
+import { formatRange } from '../utils/dates';
+import OrgLogo from './OrgLogo';
+import Section from './Section';
 
 const Education = () => {
-  const { education } = cvData;
-
-  useEffect(() => {
-    initStaggerAnimation('.education-timeline', '.timeline-item');
-  }, []);
-
-  if (!education || education.length === 0) {
-    return (
-      <section id="education" className="section education-section">
-        <div className="container">
-          <h2 className="section-title scroll-reveal">Education</h2>
-          <p className="scroll-reveal">No education data available. Add your education to cvData.js</p>
-        </div>
-      </section>
-    );
-  }
+  const { education = [] } = cvData;
+  if (education.length === 0) return null;
 
   return (
-    <section id="education" className="section education-section">
-      <div className="container">
-        <h2 className="section-title scroll-reveal">Education</h2>
-        <div className="education-timeline">
-          <Timeline items={education} type="education" />
-        </div>
-      </div>
-    </section>
+    <Section id="education" title="Education">
+      <ol className="jobs">
+        {education.map((item) => (
+          <li key={item.id} className="job">
+            <div className="job-head">
+              <OrgLogo name={item.institution} logo={item.logo} />
+              <div>
+                <h3 className="job-title">
+                  {item.degree}
+                  {item.field && ` ${item.field}`}
+                </h3>
+                <p className="job-org">
+                  {item.institution}
+                  {item.location && <span> · {item.location}</span>}
+                </p>
+                <p className="dates">{formatRange(item.startDate, item.endDate)}</p>
+              </div>
+            </div>
+            {item.description && <p className="job-summary">{item.description}</p>}
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 };
 
 export default Education;
-

@@ -1,57 +1,78 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { scrollToElement } from '../utils/animations';
 import { cvData } from '../data/cvData';
+import { getAssetUrl } from '../utils/logoUtils';
+import { useTheme } from '../utils/theme';
+import Icon from './Icon';
+
+const SECTIONS = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'education', label: 'Education' },
+  { id: 'contact', label: 'Contact' },
+];
 
 // Like Android's hidden developer options: tap the logo 7 times.
 const TAPS_NEEDED = 7;
 const TAP_GAP_MS = 1500;
 
-const Header = ({ onSecret }) => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [devToast, setDevToast] = useState(null);
-  const logoTaps = useRef({ count: 0, last: 0 });
-  const [activeSection, setActiveSection] = useState('about');
-  const [menuOpen, setMenuOpen] = useState(false);
+const PLAY_URL = `${import.meta.env.BASE_URL}play/`;
+
+/** Which section is on screen, for highlighting the nav. */
+const useActiveSection = () => {
+  const [active, setActive] = useState(SECTIONS[0].id);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-
-      const sections = ['about', 'experience', 'education', 'skills', 'projects', 'contact'];
-      const scrollPosition = window.scrollY + 200;
-
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const { offsetTop, offsetHeight } = element;
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(section);
-            break;
-          }
-        }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const doc = document.documentElement;
+      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
+        setActive(SECTIONS.at(-1).id);
+        return;
       }
+      let current = SECTIONS[0].id;
+      for (const { id } of SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.3) current = id;
+      }
+      setActive(current);
     };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [menuOpen]);
+  return active;
+};
 
-  const navItems = [
-    { id: 'about', label: 'About' },
-    { id: 'experience', label: 'Experience' },
-    { id: 'education', label: 'Education' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'contact', label: 'Contact' },
-  ];
+const scrollToSection = (id) => {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+};
+
+/**
+ * The sidebar (name, photo, links and section nav) and, on smaller screens,
+ * a slim bar along the top with a menu.
+ */
+const Header = ({ onSecret }) => {
+  const { about, experience } = cvData;
+  const current = experience.find((job) => job.endDate === 'Present');
+  const photo = about.profilePicture ? getAssetUrl(about.profilePicture) : null;
+
+  const active = useActiveSection();
+  const [theme, toggleTheme] = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [devToast, setDevToast] = useState(null);
+  const logoTaps = useRef({ count: 0, last: 0 });
 
   useEffect(() => {
     if (!devToast) return undefined;
@@ -59,9 +80,21 @@ const Header = ({ onSecret }) => {
     return () => clearTimeout(id);
   }, [devToast]);
 
-  const onLogoClick = (e) => {
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  const goTo = (e, id) => {
     e.preventDefault();
-    handleNavClick('about');
+    setMenuOpen(false);
+    scrollToSection(id);
+  };
+
+  const onLogoClick = (e) => {
+    goTo(e, 'about');
 
     const taps = logoTaps.current;
     const now = e.timeStamp;
@@ -78,69 +111,120 @@ const Header = ({ onSecret }) => {
     }
   };
 
-  const handleNavClick = (sectionId) => {
-    scrollToElement(sectionId);
-    setMenuOpen(false);
-  };
+  const initials = about.name.split(' ').map((n) => n[0]).join('');
+  const brand = (
+    <a href="#about" className="brand" onClick={onLogoClick} aria-label={`${about.name}, back to top`}>
+      {initials}
+    </a>
+  );
+
+  const themeButton = (
+    <button
+      type="button"
+      className="icon-button"
+      onClick={toggleTheme}
+      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+    >
+      <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+    </button>
+  );
+
+  const navLinks = SECTIONS.map(({ id, label }) => (
+    <li key={id}>
+      <a
+        href={`#${id}`}
+        className={active === id ? 'active' : undefined}
+        aria-current={active === id ? 'location' : undefined}
+        onClick={(e) => goTo(e, id)}
+      >
+        {label}
+      </a>
+    </li>
+  ));
 
   return (
-    <header className={`header ${isScrolled ? 'scrolled' : ''}`}>
-      <nav className="nav container">
-        <div className="nav-brand">
-          <a href="#about" onClick={onLogoClick}>
-            {cvData.about.name.split(' ').map((n) => n[0]).join('')}
+    <>
+      <header className={`topbar ${menuOpen ? 'open' : ''}`}>
+        {brand}
+        <div className="topbar-actions">
+          <a className="play-link" href={PLAY_URL}>
+            <Icon name="sparkles" /> Play
           </a>
+          {themeButton}
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="topbar-menu"
+          >
+            <Icon name={menuOpen ? 'close' : 'menu'} size={18} />
+          </button>
         </div>
+        <nav id="topbar-menu" className="topbar-menu" hidden={!menuOpen} aria-label="Sections">
+          <ul>{navLinks}</ul>
+          <button type="button" className="text-button" onClick={() => window.print()}>
+            <Icon name="download" /> Save as PDF
+          </button>
+        </nav>
+      </header>
 
-        <div className="nav-right">
-          <ul className={`nav-links ${menuOpen ? 'open' : ''}`}>
-            {navItems.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  className={activeSection === item.id ? 'active' : ''}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(item.id);
-                  }}
-                >
-                  {item.label}
+      <aside className="sidebar">
+        <div className="sidebar-brand">{brand}</div>
+
+        <div className="profile">
+          {photo && <img className="avatar" src={photo} alt="" width="88" height="88" />}
+          <h1 className="name">{about.name}</h1>
+          <p className="headline">
+            {about.title}
+            {current && <span> at {current.company}</span>}
+          </p>
+          <p className="location">
+            <Icon name="pin" size={14} /> {about.location}
+          </p>
+          <ul className="profile-links">
+            {about.email && (
+              <li>
+                <a href={`mailto:${about.email}`}>
+                  <Icon name="mail" size={14} /> Email
                 </a>
               </li>
-            ))}
+            )}
+            {about.linkedin && (
+              <li>
+                <a href={about.linkedin} target="_blank" rel="noopener noreferrer">
+                  LinkedIn <Icon name="arrow" size={12} />
+                </a>
+              </li>
+            )}
+            {about.github && (
+              <li>
+                <a href={about.github} target="_blank" rel="noopener noreferrer">
+                  GitHub <Icon name="arrow" size={12} />
+                </a>
+              </li>
+            )}
           </ul>
-
-          <div className="nav-actions">
-            <a
-              className="nav-play"
-              href={`${import.meta.env.BASE_URL}play/`}
-              title="The fun version of this CV"
-            >
-              ✨ Play
-            </a>
-            <button
-              type="button"
-              className="nav-print"
-              onClick={() => window.print()}
-              aria-label="Download CV as PDF"
-            >
-              PDF
-            </button>
-            <button
-              type="button"
-              className={`nav-toggle ${menuOpen ? 'open' : ''}`}
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-            >
-              <span></span>
-              <span></span>
-              <span></span>
-            </button>
-          </div>
         </div>
-      </nav>
-      {/* Rendered on <body>: the header's blur would otherwise trap it at the top */}
+
+        <nav className="sidebar-nav" aria-label="Sections">
+          <ul>{navLinks}</ul>
+        </nav>
+
+        <div className="sidebar-actions">
+          <a className="play-link" href={PLAY_URL} title="The fun version of this CV">
+            <Icon name="sparkles" /> Play mode
+          </a>
+          <button type="button" className="icon-button" onClick={() => window.print()} aria-label="Download CV as PDF" title="Save as PDF">
+            <Icon name="download" />
+          </button>
+          {themeButton}
+        </div>
+      </aside>
+
+      {/* Rendered on <body> so nothing on the page can trap it */}
       {devToast &&
         createPortal(
           <div className="dev-toast" key={devToast.key} role="status">
@@ -148,7 +232,7 @@ const Header = ({ onSecret }) => {
           </div>,
           document.body,
         )}
-    </header>
+    </>
   );
 };
 

@@ -192,6 +192,22 @@ export const cvData = {
     },
   ],
 
+  // The skills used day to day, shown first on the classic site.
+  coreSkills: [
+    "TypeScript",
+    "React Native",
+    "React",
+    "JavaScript",
+    "Kotlin",
+    "Redux",
+    "Jest",
+    "iOS Development",
+    "Android Development",
+    "CI/CD",
+    "Git",
+    "Agile/Scrum",
+  ],
+
   skills: {
     languages: [
       "TypeScript",
@@ -235,7 +251,7 @@ export const cvData = {
       id: 1,
       name: "Interactive CV Website",
       description:
-        "A modern, responsive CV site built with React and Vite. Features scroll animations, an expandable timeline, filterable projects, and automated deployment to GitHub Pages.",
+        "This site: a responsive CV built with React and Vite, plus a playful second version, a pretend phone with a terminal, Snake and hidden achievements. Deployed to GitHub Pages with GitHub Actions.",
       technologies: ["React", "Vite", "CSS3", "GitHub Actions", "GitHub Pages"],
       url: "https://rossmacfarlane.github.io/cv/",
       github: "https://github.com/rossmacfarlane/cv",

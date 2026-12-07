@@ -6,12 +6,10 @@ import Education from './components/Education';
 import Skills from './components/Skills';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
-import AICredit from './components/AICredit';
 import KonamiOverlay from './components/KonamiOverlay';
 import { useKonami } from './utils/useKonami';
 import AchievementToasts from './components/AchievementToasts';
 import { checkNightOwl, unlock } from './utils/achievements';
-import { initScrollReveal } from './utils/animations';
 import './App.css';
 
 function App() {
@@ -30,24 +28,18 @@ function App() {
     return () => window.removeEventListener('beforeprint', onPrint);
   }, []);
 
-  useEffect(() => {
-    // Initialize scroll reveal animations
-    initScrollReveal();
-  }, []);
-
   return (
-    <div className="App">
+    <div className="layout">
       {/* Tapping the logo 7 times also starts it, for phones */}
       <Header onSecret={startCheatCode} />
-      <main>
+      <main className="content">
         <About />
         <Experience />
-        <Education />
         <Skills />
         <Projects />
+        <Education />
         <Contact />
       </main>
-      <AICredit />
       <AchievementToasts />
       {cheatCode && <KonamiOverlay />}
     </div>

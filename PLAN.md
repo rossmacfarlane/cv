@@ -55,11 +55,13 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 
 ## Phase 4: Classic site polish
 
+- [x] **Restyle**: sticky sidebar (name, photo, links, section nav) with the CV on the right; one column with a slim top bar and menu on phones. Experience is always open, with FanDuel's roles as a progression and the short pre-2010 jobs grouped under "Earlier". Skills split into "Day to day" and "Also worked with". Projects without the filter chips. Geist type, teal accent, tidier print/PDF layout (4 pages)
+
 - [ ] Real downloadable PDF of the CV (instead of the print dialog)
 - [ ] 1200×630 preview image for links shared on LinkedIn/Slack
 - [ ] Content refresh (last updated July 2026)
 - [ ] Privacy-friendly visitor stats, to see if anyone uses Play mode
-- [ ] Light/dark theme toggle
+- [x] Light/dark theme toggle (follows the system until you pick one, and remembers it)
 
 ## Backlog: other creative ideas
 
