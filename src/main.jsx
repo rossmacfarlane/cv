@@ -4,7 +4,7 @@ import './index.css'
 import App from './App.jsx'
 
 // A hint for anyone poking around in the developer console.
-console.info('%c👀 Psst… try the Konami code: ↑ ↑ ↓ ↓ ← → ← → B A', 'color:#8b5cf6;font-weight:bold');
+console.info('%c👀 Psst… try the Konami code: ↑ ↑ ↓ ↓ ← → ← → B A (on a phone, tap the RM logo 7 times)', 'color:#8b5cf6;font-weight:bold');
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
