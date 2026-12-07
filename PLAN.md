@@ -38,6 +38,9 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 ## Phase 3: Fun extras
 
 - [x] **Terminal app**: `help`, `whoami`, `experience`, `job <n>`, `skills`, `contact`, `neofetch`, `ls`/`cat`, tab completion, ↑/↓ history, tap-to-run shortcuts for phones, and a few hidden commands
+- [x] Terminal opens on a **fake laptop** plugged into the phone by a cable (full-screen terminal window on smaller screens)
+- [x] Terminal **themes**: Dracula, One Dark, Monokai, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, GitHub (plus a hidden one); remembered between visits
+- [x] `/help` (and `?`, `man`), and "did you mean…?" for typos
 - [ ] Konami code on the classic site jumps into Play mode
 - [ ] Wallpaper picker (and a light mode for apps)
 - [ ] Optional sounds and haptics (off by default)

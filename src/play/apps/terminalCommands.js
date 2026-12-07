@@ -1,8 +1,9 @@
 import { cvData } from '../../data/cvData';
 import { formatMonth } from '../utils';
+import { THEMES, findTheme } from './terminalThemes';
 
 // Each command returns { lines, action }.
-// A line is a string, or { text, tone } (tone: 'accent' | 'muted' | 'error' | 'bullet'),
+// A line is a string, or { text, tone } (tone: 'accent' | 'muted' | 'error' | 'bullet' | 'help'),
 // or { text, href } for a link. `action` lets a command clear the screen,
 // open another app, or go home.
 
@@ -34,6 +35,7 @@ const HELP = [
   ['neofetch', 'system info, the fun way'],
   ['open <app>', 'open an app, e.g. open career'],
   ['ls / cat', 'poke around the files'],
+  ['theme [name]', 'change colours, e.g. theme dracula'],
   ['history', 'commands you have typed'],
   ['clear', 'clear the screen'],
   ['exit', 'back to the home screen'],
@@ -53,7 +55,7 @@ const commands = {
   help: () => ({
     lines: [
       'Available commands:',
-      ...HELP.map(([name, desc]) => ({ text: `  ${pad(name, 12)} ${desc}`, tone: 'muted' })),
+      ...HELP.map(([name, desc]) => ({ text: `  ${pad(name, 13)} ${desc}`, tone: 'help' })),
       '',
       { text: 'There are a few hidden ones too 👀', tone: 'accent' },
     ],
@@ -174,6 +176,30 @@ const commands = {
 
   echo: (args) => ({ lines: [args.join(' ')] }),
 
+  theme: (args, { theme } = {}) => {
+    const id = args[0]?.toLowerCase();
+    if (!id) {
+      return {
+        lines: [
+          'Themes:',
+          ...Object.entries(THEMES).map(([key, t]) => ({
+            text: `  ${key === theme ? '●' : ' '} ${pad(key, 16)} ${t.name}`,
+            tone: key === theme ? 'accent' : 'muted',
+          })),
+          '',
+          { text: "Type 'theme <name>', or 'theme random'.", tone: 'muted' },
+        ],
+      };
+    }
+    const keys = Object.keys(THEMES).filter((key) => key !== theme);
+    const chosen = id === 'random' ? keys[Math.floor(Math.random() * keys.length)] : id;
+    const found = findTheme(chosen);
+    if (!found) {
+      return { lines: [{ text: `theme: no theme called '${id}'. Type 'theme' to see them all.`, tone: 'error' }] };
+    }
+    return { lines: [`Theme set to ${found.name} 🎨`], action: { theme: chosen } };
+  },
+
   clear: () => ({ lines: [], action: { clear: true } }),
 
   exit: () => ({ lines: ['Bye 👋'], action: { exit: true } }),
@@ -199,26 +225,69 @@ const commands = {
 
 commands.hi = commands.hello;
 commands.jobs = commands.experience;
+commands['?'] = commands.help;
+commands.man = commands.help;
+commands.commands = commands.help;
 
 export const COMMAND_NAMES = Object.keys(commands);
 
-/** Run one line of input. `history` is only needed for the `history` command. */
-export const runCommand = (input, history = []) => {
-  const [rawName, ...args] = input.trim().split(/\s+/);
-  const name = rawName?.toLowerCase();
-  if (!name) return { lines: [] };
-  if (name === 'history') {
-    return { lines: history.map((cmd, i) => ({ text: `${String(i + 1).padStart(3)}  ${cmd}`, tone: 'muted' })) };
+// Commands worth suggesting when someone makes a typo (not the hidden ones).
+const SUGGESTABLE = [...HELP.map(([name]) => name.split(' ')[0]).filter((n) => !n.includes('/')), 'ls', 'cat'];
+
+const distance = (a, b) => {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const tmp = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
   }
-  const command = commands[name];
-  return command
-    ? command(args)
-    : { lines: [{ text: `command not found: ${rawName}. Type 'help' to see what's here.`, tone: 'error' }] };
+  return row[b.length];
 };
 
-/** Complete a partly typed command name, if there's exactly one match. */
+const suggestFor = (name) => {
+  const best = SUGGESTABLE.map((c) => [c, distance(name, c)]).sort((x, y) => x[1] - y[1])[0];
+  return best && best[1] <= 2 ? best[0] : null;
+};
+
+/**
+ * Run one line of input. `context` holds things some commands need:
+ * `history` (for `history`) and `theme` (the current theme, for `theme`).
+ */
+export const runCommand = (input, context = {}) => {
+  const [rawName, ...args] = input.trim().split(/\s+/);
+  // "/help" works the same as "help".
+  const name = rawName?.toLowerCase().replace(/^\//, '');
+  if (!name) return { lines: [] };
+  if (name === 'history') {
+    return { lines: (context.history ?? []).map((cmd, i) => ({ text: `${String(i + 1).padStart(3)}  ${cmd}`, tone: 'muted' })) };
+  }
+  const command = commands[name];
+  if (command) return command(args, context);
+  const suggestion = suggestFor(name);
+  return {
+    lines: [
+      {
+        text: `command not found: ${rawName}. ${suggestion ? `Did you mean '${suggestion}'?` : "Type 'help' to see what's here."}`,
+        tone: 'error',
+      },
+    ],
+  };
+};
+
+/** Complete a partly typed command (or theme name), if there's exactly one match. */
 export const completeCommand = (input) => {
+  const themeMatch = input.match(/^(\/?theme\s+)(\S*)$/i);
+  if (themeMatch) {
+    const options = [...Object.keys(THEMES), 'random'].filter((t) => t.startsWith(themeMatch[2].toLowerCase()));
+    return options.length === 1 ? `${themeMatch[1]}${options[0]}` : input;
+  }
   if (input.includes(' ')) return input;
-  const matches = [...COMMAND_NAMES, 'history'].filter((name) => name.startsWith(input.toLowerCase()));
-  return matches.length === 1 ? `${matches[0]} ` : input;
+  const slash = input.startsWith('/') ? '/' : '';
+  const typed = input.slice(slash.length).toLowerCase();
+  const matches = [...COMMAND_NAMES, 'history'].filter((name) => name.startsWith(typed) && name !== '?');
+  return matches.length === 1 ? `${slash}${matches[0]} ` : input;
 };

@@ -4,6 +4,9 @@ import LockScreen from './LockScreen';
 import HomeScreen from './HomeScreen';
 import StatusBar from './StatusBar';
 import { useClock } from './useClock';
+import Laptop from './Laptop';
+import Cable from './Cable';
+import ConnectedScreen from './ConnectedScreen';
 
 const CLASSIC_URL = import.meta.env.BASE_URL;
 
@@ -17,9 +20,15 @@ const PlayApp = () => {
   const [locked, setLocked] = useState(() => !appFromHash());
   const [unread, setUnread] = useState(true);
   const pushedHash = useRef(false);
+  const deskRef = useRef(null);
 
   useEffect(() => {
-    const onHashChange = () => setAppId(appFromHash());
+    const onHashChange = () => {
+      const id = appFromHash();
+      setAppId(id);
+      // A link straight to an app skips the lock screen.
+      if (id) setLocked(false);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -47,52 +56,66 @@ const PlayApp = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [appId, goHome]);
 
-  const app = findApp(appId);
+  const app = locked ? null : findApp(appId);
   const AppComponent = app?.component;
+  const onLaptop = Boolean(app?.laptop);
 
   return (
-    <div className="play-page">
-      <aside className="play-aside">
-        <p className="play-aside-title">Ross MacFarlane</p>
-        <p>The fun version of my CV. Unlock the phone and have a look around.</p>
-        <a href={CLASSIC_URL}>← Back to the classic CV</a>
-      </aside>
+    <div className={`play-page ${onLaptop ? 'docked' : ''}`}>
+      <div className="desk" ref={deskRef}>
+        {onLaptop ? (
+          <>
+            <Laptop>
+              <AppComponent openApp={openApp} goHome={goHome} />
+            </Laptop>
+            <Cable deskRef={deskRef} />
+          </>
+        ) : (
+          <aside className="play-aside">
+            <p className="play-aside-title">Ross MacFarlane</p>
+            <p>The fun version of my CV. Unlock the phone and have a look around.</p>
+            <a href={CLASSIC_URL}>← Back to the classic CV</a>
+          </aside>
+        )}
 
-      <div className="phone">
-        <div className="phone-island" aria-hidden="true" />
-        <div className="phone-screen">
-          <StatusBar now={now} />
+        <div className="phone">
+          <div className="phone-island" aria-hidden="true" />
+          <div className="phone-screen">
+            <StatusBar now={now} />
 
-          {locked ? (
-            <LockScreen now={now} onUnlock={() => setLocked(false)} />
-          ) : (
-            <HomeScreen
-              apps={APPS}
-              onOpen={openApp}
-              unread={unread}
-              classicUrl={CLASSIC_URL}
-              hidden={Boolean(app)}
-            />
-          )}
+            {locked ? (
+              <LockScreen now={now} onUnlock={() => setLocked(false)} />
+            ) : (
+              <HomeScreen
+                apps={APPS}
+                onOpen={openApp}
+                unread={unread}
+                classicUrl={CLASSIC_URL}
+                hidden={Boolean(app)}
+              />
+            )}
 
-          {!locked && app && (
-            <section className="app-window" aria-label={app.name} key={app.id}>
-              <header className="app-header">
-                <button type="button" className="app-back" onClick={goHome}>
-                  ‹ Home
-                </button>
-                <h1 className="app-title">{app.name}</h1>
-                <span className="app-header-spacer" />
-              </header>
-              <div className="app-body">
-                <AppComponent openApp={openApp} goHome={goHome} />
-              </div>
-            </section>
-          )}
+            {onLaptop && <ConnectedScreen appName={app.name} onDisconnect={goHome} />}
 
-          {!locked && app && (
-            <button type="button" className="home-indicator" onClick={goHome} aria-label="Go to home screen" />
-          )}
+            {app && !onLaptop && (
+              <section className="app-window" aria-label={app.name} key={app.id}>
+                <header className="app-header">
+                  <button type="button" className="app-back" onClick={goHome}>
+                    ‹ Home
+                  </button>
+                  <h1 className="app-title">{app.name}</h1>
+                  <span className="app-header-spacer" />
+                </header>
+                <div className="app-body">
+                  <AppComponent openApp={openApp} goHome={goHome} />
+                </div>
+              </section>
+            )}
+
+            {app && (
+              <button type="button" className="home-indicator" onClick={goHome} aria-label="Go to home screen" />
+            )}
+          </div>
         </div>
       </div>
     </div>

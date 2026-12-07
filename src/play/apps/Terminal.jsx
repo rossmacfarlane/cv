@@ -1,21 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { cvData } from '../../data/cvData';
 import { completeCommand, runCommand } from './terminalCommands';
+import { THEMES, findTheme, loadTheme, saveTheme, themeStyle } from './terminalThemes';
 
 const user = cvData.about.name.split(' ')[0].toLowerCase();
-const PROMPT = `${user}@cv:~$`;
 
 const WELCOME = [
-  { text: `${cvData.about.name} — terminal v1.0`, tone: 'accent' },
-  "Type 'help' to get started, or tap a command below.",
+  { text: `${cvData.about.name} — terminal v1.1`, tone: 'accent' },
+  "Type 'help' (or /help) to see what you can do, or tap a command below.",
   '',
 ];
 
 // Handy on phones, where typing is fiddly.
-const SHORTCUTS = ['help', 'whoami', 'neofetch', 'experience', 'skills', 'contact'];
+const SHORTCUTS = ['help', 'whoami', 'neofetch', 'experience', 'skills', 'contact', 'theme random'];
 
 // Pop up the keyboard straight away only where there's a real keyboard.
 const hasFinePointer = () => window.matchMedia?.('(pointer: fine)').matches;
+
+const Prompt = () => (
+  <span className="term-prompt-text">
+    <span className="term-prompt">{user}@cv</span>:<span className="term-path">~</span>$
+  </span>
+);
 
 const Line = ({ line }) => {
   const { text, tone, href } = typeof line === 'string' ? { text: line } : line;
@@ -35,22 +41,27 @@ const Terminal = ({ openApp, goHome }) => {
   const [input, setInput] = useState('');
   const [history, setHistory] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(null);
+  const [theme, setTheme] = useState(loadTheme);
   const inputRef = useRef(null);
-  const endRef = useRef(null);
+  const scrollRef = useRef(null);
 
   useEffect(() => {
     if (hasFinePointer()) inputRef.current?.focus();
   }, []);
 
   useEffect(() => {
-    const scroller = endRef.current?.closest('.app-body');
-    scroller?.scrollTo({ top: scroller.scrollHeight });
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [output]);
+
+  const changeTheme = (id) => {
+    setTheme(id);
+    saveTheme(id);
+  };
 
   const run = (command) => {
     const trimmed = command.trim();
     const nextHistory = trimmed ? [...history, trimmed] : history;
-    const { lines, action } = runCommand(trimmed, nextHistory);
+    const { lines, action } = runCommand(trimmed, { history: nextHistory, theme });
 
     setHistory(nextHistory);
     setHistoryIndex(null);
@@ -61,6 +72,7 @@ const Terminal = ({ openApp, goHome }) => {
       return;
     }
     setOutput((o) => [...o, { prompt: true, text: trimmed }, ...lines, '']);
+    if (action?.theme) changeTheme(action.theme);
     // Give the reply a moment on screen before switching away.
     if (action?.open) setTimeout(() => openApp(action.open), 500);
     if (action?.exit) setTimeout(goHome, 400);
@@ -85,64 +97,87 @@ const Terminal = ({ openApp, goHome }) => {
         setHistoryIndex(i);
         setInput(history[i]);
       }
-    } else if (e.key === 'Escape') {
-      // Let Escape close the app only when there's nothing typed.
-      if (input) {
-        e.stopPropagation();
-        setInput('');
-      }
+    } else if (e.key === 'Escape' && input) {
+      // Escape clears the line first; with nothing typed it closes the terminal.
+      e.stopPropagation();
+      setInput('');
     }
   };
 
+  const hiddenTheme = !THEMES[theme];
+
   return (
-    <div className="terminal" onClick={() => window.getSelection()?.isCollapsed && inputRef.current?.focus()}>
-      <div className="term-output" aria-live="polite">
-        {output.map((line, i) =>
-          line.prompt ? (
-            <div key={i} className="term-line">
-              <span className="term-prompt">{PROMPT}</span> {line.text}
-            </div>
-          ) : (
-            <Line key={i} line={line} />
-          ),
-        )}
+    <div className="term-window" style={themeStyle(theme)}>
+      <div className="term-titlebar">
+        <span className="term-lights">
+          <button type="button" className="term-light red" onClick={goHome} aria-label="Close terminal" />
+          <span className="term-light yellow" aria-hidden="true" />
+          <span className="term-light green" aria-hidden="true" />
+        </span>
+        <span className="term-title">{user}@cv — zsh</span>
+        <select
+          className="term-theme-select"
+          value={theme}
+          onChange={(e) => changeTheme(e.target.value)}
+          aria-label="Terminal theme"
+        >
+          {Object.entries(THEMES).map(([id, t]) => (
+            <option key={id} value={id}>{t.name}</option>
+          ))}
+          {hiddenTheme && <option value={theme}>{findTheme(theme).name}</option>}
+        </select>
+        <button type="button" className="term-phone-button" onClick={goHome}>
+          📱 Phone
+        </button>
       </div>
 
-      <form
-        className="term-input-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          run(input);
-        }}
+      <div
+        className="term-scroll"
+        ref={scrollRef}
+        onClick={() => window.getSelection()?.isCollapsed && inputRef.current?.focus()}
       >
-        <label htmlFor="term-input" className="term-prompt">{PROMPT}</label>
-        <input
-          id="term-input"
-          ref={inputRef}
-          className="term-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={onKeyDown}
-          autoComplete="off"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="send"
-          aria-label="Terminal command"
-        />
-      </form>
-      <div ref={endRef} />
+        <div className="term-output" aria-live="polite">
+          {output.map((line, i) =>
+            line.prompt ? (
+              <div key={i} className="term-line">
+                <Prompt /> {line.text}
+              </div>
+            ) : (
+              <Line key={i} line={line} />
+            ),
+          )}
+        </div>
+
+        <form
+          className="term-input-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(input);
+          }}
+        >
+          <label htmlFor="term-input">
+            <Prompt />
+          </label>
+          <input
+            id="term-input"
+            ref={inputRef}
+            className="term-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={onKeyDown}
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="send"
+            aria-label="Terminal command"
+          />
+        </form>
+      </div>
 
       <div className="term-shortcuts">
         {SHORTCUTS.map((cmd) => (
-          <button
-            type="button"
-            key={cmd}
-            onClick={(e) => {
-              e.stopPropagation();
-              run(cmd);
-            }}
-          >
+          <button type="button" key={cmd} onClick={() => run(cmd)}>
             {cmd}
           </button>
         ))}
