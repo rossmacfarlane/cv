@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Header from './components/Header';
 import About from './components/About';
 import Experience from './components/Experience';
@@ -7,10 +7,15 @@ import Skills from './components/Skills';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
 import AICredit from './components/AICredit';
+import KonamiOverlay from './components/KonamiOverlay';
+import { useKonami } from './utils/useKonami';
 import { initScrollReveal } from './utils/animations';
 import './App.css';
 
 function App() {
+  const [cheatCode, setCheatCode] = useState(false);
+  useKonami(useCallback(() => setCheatCode(true), []), { touch: true });
+
   useEffect(() => {
     // Initialize scroll reveal animations
     initScrollReveal();
@@ -28,6 +33,7 @@ function App() {
         <Contact />
       </main>
       <AICredit />
+      {cheatCode && <KonamiOverlay />}
     </div>
   );
 }

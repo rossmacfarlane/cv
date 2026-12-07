@@ -821,6 +821,92 @@
 }
 
 /* Print / PDF styles */
+/* Konami code: Matrix digital rain */
+.konami-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-md);
+  background: #000;
+  cursor: pointer;
+  animation: konami-fade 300ms ease-out both;
+}
+
+.matrix-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.konami-lines {
+  position: relative;
+  padding: var(--spacing-lg) var(--spacing-xl);
+  background: rgba(0, 0, 0, 0.75);
+  border-radius: 8px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: clamp(1rem, 4.5vw, 1.5rem);
+  color: #00ff41;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+}
+
+.konami-line {
+  margin: 0 0 var(--spacing-sm);
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  /* Types out one character at a time */
+  animation: konami-type calc(var(--chars) * 45ms) steps(var(--chars)) var(--delay) forwards;
+}
+
+.konami-rabbit {
+  margin: 0;
+  opacity: 0;
+  animation: konami-fade-in 400ms 4.4s forwards;
+}
+
+.konami-skip {
+  position: absolute;
+  bottom: var(--spacing-lg);
+  margin: 0;
+  color: rgba(0, 255, 65, 0.6);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: var(--font-size-sm);
+}
+
+@keyframes konami-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes konami-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes konami-type {
+  to {
+    width: calc(var(--chars) * 1ch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .konami-line {
+    animation: none;
+    width: auto;
+  }
+
+  .konami-rabbit {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 @media print {
   .header,
   .ai-credit,

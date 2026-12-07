@@ -221,6 +221,13 @@ const commands = {
   hello: () => ({ lines: ["Hi there 👋 Type 'help' to see what I can do."] }),
 
   vim: () => ({ lines: ["You'd never get out. Let's not risk it."] }),
+
+  konami: () => ({
+    lines: [
+      { text: '↑ ↑ ↓ ↓ ← → ← → B A', tone: 'accent' },
+      'Try it on the classic CV (or swipe it on a phone), or on the home screen here. 😉',
+    ],
+  }),
 };
 
 commands.hi = commands.hello;

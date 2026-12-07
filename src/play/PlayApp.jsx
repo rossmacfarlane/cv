@@ -7,12 +7,17 @@ import { useClock } from './useClock';
 import Laptop from './Laptop';
 import Cable from './Cable';
 import ConnectedScreen from './ConnectedScreen';
+import { useKonami } from '../utils/useKonami';
+import { saveTheme } from './apps/terminalThemes';
 
 const CLASSIC_URL = import.meta.env.BASE_URL;
 
 // The open app lives in the URL hash (e.g. #career), so the browser back
 // button closes it and links can open an app directly.
 const appFromHash = () => findApp(window.location.hash.slice(1))?.id ?? null;
+
+// The classic site's Konami code sends people here with `?konami`.
+const cameFromKonami = () => new URLSearchParams(window.location.search).has('konami');
 
 const PlayApp = () => {
   const now = useClock();
@@ -49,6 +54,30 @@ const PlayApp = () => {
     }
   }, []);
 
+  // Konami code in Play mode: the Terminal, in the hidden Matrix theme.
+  // Keyboard only, since swipes and taps already do things on the phone.
+  const [secretRuns, setSecretRuns] = useState(() => {
+    if (!cameFromKonami()) return 0;
+    saveTheme('matrix');
+    return 1;
+  });
+
+  // Tidy `?konami` out of the address bar, so a refresh doesn't replay it.
+  useEffect(() => {
+    if (!cameFromKonami()) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('konami');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }, []);
+  useKonami(
+    useCallback(() => {
+      saveTheme('matrix');
+      setLocked(false);
+      setSecretRuns((n) => n + 1);
+      if (appFromHash() !== 'terminal') openApp('terminal');
+    }, [openApp]),
+  );
+
   useEffect(() => {
     if (!appId) return undefined;
     const onKey = (e) => e.key === 'Escape' && goHome();
@@ -66,7 +95,8 @@ const PlayApp = () => {
         {onLaptop ? (
           <>
             <Laptop>
-              <AppComponent openApp={openApp} goHome={goHome} />
+              {/* A new key restarts the terminal so it picks up the Matrix theme */}
+              <AppComponent key={secretRuns} openApp={openApp} goHome={goHome} secret={secretRuns > 0} />
             </Laptop>
             <Cable deskRef={deskRef} />
           </>
