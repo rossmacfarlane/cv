@@ -821,6 +821,84 @@
 }
 
 /* Print / PDF styles */
+/* Konami code */
+.konami-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-md);
+  background: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: konami-fade 250ms ease-out both;
+}
+
+.konami-box {
+  text-align: center;
+  animation: konami-pop 400ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.konami-emoji {
+  font-size: 4rem;
+  margin: 0;
+}
+
+.konami-title {
+  margin: var(--spacing-sm) 0 var(--spacing-xs);
+  font-size: var(--font-size-3xl);
+  font-weight: 800;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.konami-text {
+  margin: 0 0 var(--spacing-lg);
+  color: var(--text-secondary);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.konami-bar {
+  width: 220px;
+  height: 6px;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.konami-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent-gradient);
+  animation: konami-load 1.5s linear both;
+}
+
+@keyframes konami-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes konami-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes konami-load {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
 @media print {
   .header,
   .ai-credit,

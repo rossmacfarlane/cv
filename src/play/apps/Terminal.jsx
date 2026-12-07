@@ -36,8 +36,14 @@ const Line = ({ line }) => {
   return <div className={className}>{text || ' '}</div>;
 };
 
-const Terminal = ({ openApp, goHome }) => {
-  const [output, setOutput] = useState(WELCOME);
+const SECRET_WELCOME = [
+  { text: 'Wake up, Neo… 🐇', tone: 'accent' },
+  { text: 'Cheat code accepted. Matrix theme unlocked.', tone: 'muted' },
+  '',
+];
+
+const Terminal = ({ openApp, goHome, secret = false }) => {
+  const [output, setOutput] = useState(secret ? [...SECRET_WELCOME, ...WELCOME] : WELCOME);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(null);

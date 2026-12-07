@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+// A hint for anyone poking around in the developer console.
+console.info('%c👀 Psst… try the Konami code: ↑ ↑ ↓ ↓ ← → ← → B A', 'color:#8b5cf6;font-weight:bold');
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

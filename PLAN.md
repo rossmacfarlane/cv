@@ -41,7 +41,7 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [x] Terminal opens on a **fake laptop** plugged into the phone by a cable (full-screen terminal window on smaller screens)
 - [x] Terminal **themes**: Dracula, One Dark, Monokai, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, GitHub (plus a hidden one); remembered between visits
 - [x] `/help` (and `?`, `man`), and "did you mean…?" for typos
-- [ ] Konami code on the classic site jumps into Play mode
+- [x] Konami code (↑↑↓↓←→←→BA) on the classic site jumps into Play mode; on phones, swipe the arrows then tap twice. In Play mode it opens the Terminal in the hidden Matrix theme. Hints: the `konami` terminal command and a note in the browser console
 - [ ] Wallpaper picker (and a light mode for apps)
 - [ ] Optional sounds and haptics (off by default)
 - [ ] More hidden easter eggs (e.g. long-press the profile widget)

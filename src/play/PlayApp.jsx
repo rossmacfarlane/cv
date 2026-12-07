@@ -7,6 +7,8 @@ import { useClock } from './useClock';
 import Laptop from './Laptop';
 import Cable from './Cable';
 import ConnectedScreen from './ConnectedScreen';
+import { useKonami } from '../utils/useKonami';
+import { saveTheme } from './apps/terminalThemes';
 
 const CLASSIC_URL = import.meta.env.BASE_URL;
 
@@ -49,6 +51,18 @@ const PlayApp = () => {
     }
   }, []);
 
+  // Konami code in Play mode: the Terminal, in the hidden Matrix theme.
+  // Keyboard only, since swipes and taps already do things on the phone.
+  const [secretRuns, setSecretRuns] = useState(0);
+  useKonami(
+    useCallback(() => {
+      saveTheme('matrix');
+      setLocked(false);
+      setSecretRuns((n) => n + 1);
+      if (appFromHash() !== 'terminal') openApp('terminal');
+    }, [openApp]),
+  );
+
   useEffect(() => {
     if (!appId) return undefined;
     const onKey = (e) => e.key === 'Escape' && goHome();
@@ -66,7 +80,8 @@ const PlayApp = () => {
         {onLaptop ? (
           <>
             <Laptop>
-              <AppComponent openApp={openApp} goHome={goHome} />
+              {/* A new key restarts the terminal so it picks up the Matrix theme */}
+              <AppComponent key={secretRuns} openApp={openApp} goHome={goHome} secret={secretRuns > 0} />
             </Laptop>
             <Cable deskRef={deskRef} />
           </>
