@@ -12,6 +12,9 @@ Live site: [rossmacfarlane.github.io/cv](https://rossmacfarlane.github.io/cv/)
 - **Interactive Timeline** - Expandable work experience and education with company logos
 - **Filterable Projects** - Filter projects by technology
 - **AI Attribution** - Very subtle AI credit indicator
+- **Play mode** (`/cv/play/`) - A creative version of the CV: a pretend phone with apps for each section, using the same data
+
+See [PLAN.md](PLAN.md) for the improvement roadmap.
 
 ## Getting Started
 
