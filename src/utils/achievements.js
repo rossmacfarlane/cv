@@ -15,6 +15,7 @@ export const ACHIEVEMENTS = [
   { id: 'konami', icon: '🐇', title: 'Follow the white rabbit', description: 'Entered the Konami code', hint: 'An old cheat code still works here. On a phone? Think Android developer options' },
   { id: 'pdf', icon: '🖨️', title: 'Old school', description: 'Printed the classic CV', hint: 'Some people still like paper' },
   { id: 'night-owl', icon: '🦉', title: 'Night owl', description: 'Visited between midnight and 5am', hint: 'Come back late at night' },
+  { id: 'snake', icon: '🐍', title: 'Snake charmer', description: 'Scored 10 in Snake', hint: 'Some terminals hide a game' },
   { id: 'completionist', icon: '🏆', title: 'Completionist', description: 'Found every other secret', hint: 'Find all the others' },
 ];
 

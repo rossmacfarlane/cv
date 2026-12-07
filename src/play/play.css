@@ -1283,6 +1283,144 @@ a {
   font-size: 12px;
 }
 
+/* ---------- Snake (inside the terminal) ---------- */
+
+.term-body > [hidden],
+.term-shortcuts[hidden] {
+  display: none;
+}
+
+.snake {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  /* Lets the board size itself to the space available */
+  container-type: size;
+}
+
+.snake-hud {
+  display: flex;
+  gap: 18px;
+  width: min(100%, 560px);
+  justify-content: space-between;
+}
+
+.snake-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+  gap: 1px;
+  /* As big as fits, leaving room for the text and controls */
+  width: min(100%, 560px, (100cqh - var(--snake-reserve, 210px)) * var(--cols) / var(--rows));
+  aspect-ratio: var(--cols) / var(--rows);
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--term-bg), var(--term-fg) 25%);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--term-bg), var(--term-fg) 5%);
+  touch-action: none;
+  user-select: none;
+}
+
+.snake-board.over {
+  border-color: var(--term-error);
+}
+
+.snake-cell {
+  border-radius: 2px;
+}
+
+.snake-cell.body {
+  background: var(--term-prompt);
+  opacity: 0.8;
+}
+
+.snake-cell.head {
+  background: var(--term-prompt);
+  box-shadow: 0 0 8px var(--term-prompt);
+}
+
+.snake-cell.food {
+  background: var(--term-error);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--term-error);
+}
+
+.snake-message {
+  min-height: 1.5em;
+  margin: 0;
+  text-align: center;
+}
+
+.snake-keys {
+  margin: 0;
+  font-size: 12px;
+}
+
+.snake-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(2, 44px);
+  gap: 6px;
+}
+
+.snake-pad button {
+  border: 1px solid color-mix(in srgb, var(--term-bg), var(--term-fg) 25%);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--term-bg), var(--term-fg) 8%);
+  color: var(--term-prompt);
+  font-size: 18px;
+  touch-action: manipulation;
+}
+
+.snake-pad .up {
+  grid-column: 2;
+}
+
+.snake-pad .left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.snake-pad .down {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.snake-pad .right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.snake-pad .quit {
+  grid-column: 3;
+  grid-row: 1;
+  font-size: 12px;
+  color: var(--term-muted);
+}
+
+/* With a real keyboard, the pad isn't needed */
+@media (pointer: fine) {
+  .snake {
+    --snake-reserve: 100px;
+  }
+
+  .snake-pad {
+    display: none;
+  }
+}
+
+/* Without one, the keyboard hint isn't either */
+@media (pointer: coarse) {
+  .snake-keys {
+    display: none;
+  }
+}
+
 /* ---------- Animations ---------- */
 
 @keyframes rain-settle {

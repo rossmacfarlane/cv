@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import MatrixRain from '../../components/MatrixRain';
+import Snake from './Snake';
 import { addProgress, unlock } from '../../utils/achievements';
 import { cvData } from '../../data/cvData';
 import { completeCommand, runCommand } from './terminalCommands';
@@ -14,7 +15,7 @@ const WELCOME = [
 ];
 
 // Handy on phones, where typing is fiddly.
-const SHORTCUTS = ['help', 'whoami', 'neofetch', 'experience', 'skills', 'contact', 'theme random'];
+const SHORTCUTS = ['help', 'whoami', 'neofetch', 'experience', 'skills', 'contact', 'snake', 'theme random'];
 
 // Pop up the keyboard straight away only where there's a real keyboard.
 const hasFinePointer = () => window.matchMedia?.('(pointer: fine)').matches;
@@ -52,6 +53,7 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
   const [theme, setTheme] = useState(loadTheme);
   const inputRef = useRef(null);
   const scrollRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     if (hasFinePointer()) inputRef.current?.focus();
@@ -88,7 +90,18 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
     if (action?.open) setTimeout(() => openApp(action.open), 500);
     if (action?.exit) setTimeout(goHome, 400);
     if (action?.cheatCode) setTimeout(() => onCheatCode?.(), 900);
+    if (action?.game) {
+      // Move focus off the text box so key presses go to the game.
+      inputRef.current?.blur();
+      setPlaying(true);
+    }
   };
+
+  const endGame = useCallback((score, best) => {
+    setPlaying(false);
+    setOutput((o) => [...o, { text: `🐍 Game over. Score ${score}, best ${best}.`, tone: 'accent' }, '']);
+    if (hasFinePointer()) setTimeout(() => inputRef.current?.focus(), 0);
+  }, []);
 
   const onKeyDown = (e) => {
     if (e.key === 'Tab') {
@@ -146,7 +159,9 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
       <div className={`term-body ${secret ? 'intro' : ''}`}>
         {/* Digital rain behind the text in the Matrix theme */}
         {theme === 'matrix' && <MatrixRain className="term-rain" fontSize={15} />}
+        {playing && <Snake onExit={endGame} />}
         <div
+          hidden={playing}
           className="term-scroll"
           ref={scrollRef}
           onClick={() => window.getSelection()?.isCollapsed && inputRef.current?.focus()}
@@ -191,7 +206,7 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
         </div>
       </div>
 
-      <div className="term-shortcuts">
+      <div className="term-shortcuts" hidden={playing}>
         {SHORTCUTS.map((cmd) => (
           <button type="button" key={cmd} onClick={() => run(cmd)}>
             {cmd}
