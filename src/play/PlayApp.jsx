@@ -9,6 +9,8 @@ import Cable from './Cable';
 import ConnectedScreen from './ConnectedScreen';
 import { useKonami } from '../utils/useKonami';
 import { saveTheme } from './apps/terminalThemes';
+import AchievementToasts from '../components/AchievementToasts';
+import { addProgress, checkNightOwl, unlock } from '../utils/achievements';
 
 const CLASSIC_URL = import.meta.env.BASE_URL;
 
@@ -62,6 +64,17 @@ const PlayApp = () => {
     return 1;
   });
 
+  useEffect(() => {
+    unlock('play');
+    checkNightOwl();
+    if (cameFromKonami()) unlock('konami');
+  }, []);
+
+  // Every app opened counts towards "Tourist".
+  useEffect(() => {
+    if (appId && !locked) addProgress('tourist', appId, APPS.length);
+  }, [appId, locked]);
+
   // Tidy `?konami` out of the address bar, so a refresh doesn't replay it.
   useEffect(() => {
     if (!cameFromKonami()) return;
@@ -71,6 +84,7 @@ const PlayApp = () => {
   }, []);
   useKonami(
     useCallback(() => {
+      unlock('konami');
       saveTheme('matrix');
       setLocked(false);
       setSecretRuns((n) => n + 1);
@@ -91,6 +105,7 @@ const PlayApp = () => {
 
   return (
     <div className={`play-page ${onLaptop ? 'docked' : ''}`}>
+      <AchievementToasts />
       <div className="desk" ref={deskRef}>
         {onLaptop ? (
           <>

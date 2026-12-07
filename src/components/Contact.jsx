@@ -1,7 +1,9 @@
 import { cvData } from '../data/cvData';
+import { ACHIEVEMENTS, useUnlocked } from '../utils/achievements';
 
 const Contact = () => {
   const { about } = cvData;
+  const found = useUnlocked().length;
 
   return (
     <section id="contact" className="section contact-section">
@@ -42,6 +44,9 @@ const Contact = () => {
               </a>
             )}
           </div>
+          <a className="secrets-counter" href={`${import.meta.env.BASE_URL}play/#trophies`}>
+            🏆 {found}/{ACHIEVEMENTS.length} secrets found
+          </a>
         </div>
       </div>
     </section>

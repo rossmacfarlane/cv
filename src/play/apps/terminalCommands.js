@@ -1,11 +1,12 @@
 import { cvData } from '../../data/cvData';
 import { formatMonth } from '../utils';
 import { THEMES, findTheme } from './terminalThemes';
+import { ACHIEVEMENTS, unlockedIds } from '../../utils/achievements';
 
-// Each command returns { lines, action }.
+// Each command returns { lines, action, achievement }.
 // A line is a string, or { text, tone } (tone: 'accent' | 'muted' | 'error' | 'bullet' | 'help'),
 // or { text, href } for a link. `action` lets a command clear the screen,
-// open another app, or go home.
+// open another app, or go home. `achievement` unlocks that achievement.
 
 const { about, experience, education, skills, projects } = cvData;
 const firstName = about.name.split(' ')[0].toLowerCase();
@@ -36,6 +37,7 @@ const HELP = [
   ['open <app>', 'open an app, e.g. open career'],
   ['ls / cat', 'poke around the files'],
   ['theme [name]', 'change colours, e.g. theme dracula'],
+  ['achievements', 'secrets you have found'],
   ['history', 'commands you have typed'],
   ['clear', 'clear the screen'],
   ['exit', 'back to the home screen'],
@@ -49,7 +51,7 @@ const FILES = {
   'projects/': null,
 };
 
-const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'mail'];
+const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'trophies', 'mail'];
 
 const commands = {
   help: () => ({
@@ -59,6 +61,7 @@ const commands = {
       '',
       { text: 'There are a few hidden ones too 👀', tone: 'accent' },
     ],
+    achievement: 'help',
   }),
 
   whoami: () => ({
@@ -200,6 +203,21 @@ const commands = {
     return { lines: [`Theme set to ${found.name} 🎨`], action: { theme: chosen } };
   },
 
+  achievements: () => {
+    const found = unlockedIds();
+    return {
+      lines: [
+        `🏆 ${found.length}/${ACHIEVEMENTS.length} secrets found`,
+        '',
+        ...ACHIEVEMENTS.map((a) =>
+          found.includes(a.id)
+            ? { text: `  ✓ ${a.title} — ${a.description}`, tone: 'accent' }
+            : { text: `  🔒 ??? — hint: ${a.hint}`, tone: 'muted' },
+        ),
+      ],
+    };
+  },
+
   clear: () => ({ lines: [], action: { clear: true } }),
 
   exit: () => ({ lines: ['Bye 👋'], action: { exit: true } }),
@@ -211,12 +229,16 @@ const commands = {
       ? {
           lines: [{ text: 'Permission granted ✅ Opening Mail…', tone: 'accent' }],
           action: { open: 'mail' },
+          achievement: 'hire',
         }
-      : { lines: [{ text: `${firstName} is not in the sudoers file. This incident will be reported. 🚨`, tone: 'error' }] },
+      : {
+          lines: [{ text: `${firstName} is not in the sudoers file. This incident will be reported. 🚨`, tone: 'error' }],
+          achievement: 'sudo',
+        },
 
   rm: () => ({ lines: [{ text: 'Nice try. 🙃', tone: 'error' }] }),
 
-  coffee: () => ({ lines: ['☕ Brewing… done. Productivity +10%.'] }),
+  coffee: () => ({ lines: ['☕ Brewing… done. Productivity +10%.'], achievement: 'coffee' }),
 
   hello: () => ({ lines: ["Hi there 👋 Type 'help' to see what I can do."] }),
 
