@@ -25,6 +25,7 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [x] Lock screen with the time in Scotland and a notification; swipe up or tap to unlock
 - [x] Home screen with a profile widget, app grid, and dock
 - [x] **Messages**: an "about me" chat that types itself out, with quick-reply questions
+- [x] Messages remembers the conversation for 10 minutes, so reopening it carries on where you left off
 - [x] **Career**: job timeline with logos; tap a job for details
 - [x] **Skills**: tap a skill to see where it was used
 - [x] **Projects**: gallery of cards; tap one for details
