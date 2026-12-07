@@ -36,6 +36,7 @@ const HELP = [
   ['neofetch', 'system info, the fun way'],
   ['open <app>', 'open an app, e.g. open career'],
   ['ls / cat', 'poke around the files'],
+  ['snake', 'play a game of snake 🐍'],
   ['theme [name]', 'change colours, e.g. theme dracula'],
   ['achievements', 'secrets you have found'],
   ['history', 'commands you have typed'],
@@ -217,6 +218,13 @@ const commands = {
       ],
     };
   },
+
+  snake: () => ({ lines: ['Starting snake… 🐍'], action: { game: 'snake' } }),
+
+  play: (args) =>
+    args[0]?.toLowerCase() === 'snake'
+      ? commands.snake()
+      : { lines: [{ text: "usage: play snake (it's the only game in town… for now)", tone: 'error' }] },
 
   clear: () => ({ lines: [], action: { clear: true } }),
 

@@ -45,8 +45,8 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [ ] Wallpaper picker (and a light mode for apps)
 - [ ] Optional sounds and haptics (off by default)
 - [ ] More hidden easter eggs (e.g. long-press the profile widget)
-- [x] **Achievements**: 13 secrets across both sites, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/13 secrets found" on the classic site
-- [ ] **Mini-game in the terminal**: `play snake` (or similar) with a high score
+- [x] **Achievements**: 14 secrets across both sites, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/14 secrets found" on the classic site
+- [x] **Snake in the terminal**: `snake` / `play snake` (or the shortcut button). Arrow keys or WASD on a keyboard; on phones, an on-screen D-pad or swipe on the board. P pauses, Q/Esc quits, and it speeds up as you eat. Best score is remembered, and scoring 10 unlocks the 🐍 Snake charmer achievement
 - [ ] **"Do a barrel roll"**: type it (or a terminal command) and the classic site spins 360°
 - [ ] **Gravity mode**: everything on the classic site falls to the bottom and can be dragged around
 - [ ] **8-bit mode**: the classic site turns into a retro pixel-art version
