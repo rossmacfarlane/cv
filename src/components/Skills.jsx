@@ -1,52 +1,51 @@
 import { cvData } from '../data/cvData';
-import { useEffect } from 'react';
-import { initStaggerAnimation } from '../utils/animations';
+import Section from './Section';
+
+const GROUPS = [
+  { key: 'languages', label: 'Languages' },
+  { key: 'frameworks', label: 'Frameworks' },
+  { key: 'tools', label: 'Tools' },
+  { key: 'other', label: 'Other' },
+];
 
 const Skills = () => {
-  const { skills } = cvData;
-
-  const skillCategories = [
-    { title: 'Languages', items: skills.languages || [] },
-    { title: 'Frameworks & Libraries', items: skills.frameworks || [] },
-    { title: 'Tools & Technologies', items: skills.tools || [] },
-    { title: 'Other', items: skills.other || [] },
-  ].filter((category) => category.items.length > 0);
-
-  useEffect(() => {
-    initStaggerAnimation('.skills-grid', '.skill-item');
-  }, []);
-
-  if (skillCategories.length === 0) {
-    return (
-      <section id="skills" className="section skills-section">
-        <div className="container">
-          <h2 className="section-title scroll-reveal">Skills</h2>
-          <p className="scroll-reveal">No skills data available. Add your skills to cvData.js</p>
-        </div>
-      </section>
-    );
-  }
+  const { skills, coreSkills = [] } = cvData;
+  const core = new Set(coreSkills);
+  const others = GROUPS.map((group) => ({
+    ...group,
+    items: (skills[group.key] || []).filter((skill) => !core.has(skill)),
+  })).filter((group) => group.items.length > 0);
 
   return (
-    <section id="skills" className="section skills-section">
-      <div className="container">
-        <h2 className="section-title scroll-reveal">Skills</h2>
-        <div className="skills-grid">
-          {skillCategories.map((category, idx) => (
-            <div key={idx} className="skill-category scroll-reveal">
-              <h3 className="skill-category-title">{category.title}</h3>
-              <div className="skill-tags">
-                {category.items.map((skill, skillIdx) => (
-                  <span key={skillIdx} className="skill-tag skill-item">{skill}</span>
-                ))}
+    <Section id="skills" title="Skills">
+      {coreSkills.length > 0 && (
+        <>
+          <h3 className="subhead">Day to day</h3>
+          <ul className="chips">
+            {coreSkills.map((skill) => (
+              <li key={skill} className="chip">
+                {skill}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {others.length > 0 && (
+        <>
+          <h3 className="subhead">Also worked with</h3>
+          <dl className="skill-groups">
+            {others.map(({ key, label, items }) => (
+              <div key={key}>
+                <dt>{label}</dt>
+                <dd>{items.join(', ')}</dd>
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+            ))}
+          </dl>
+        </>
+      )}
+    </Section>
   );
 };
 
 export default Skills;
-

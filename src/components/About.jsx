@@ -1,57 +1,32 @@
 import { cvData } from '../data/cvData';
-import { getAssetUrl } from '../utils/logoUtils';
+import { yearOf, yearsBetween } from '../utils/dates';
+import Section from './Section';
 
 const About = () => {
-  const { about } = cvData;
-  const profilePictureUrl = about.profilePicture
-    ? getAssetUrl(about.profilePicture)
-    : null;
+  const { about, experience } = cvData;
+  const firstJob = experience.reduce((a, b) => (a.startDate < b.startDate ? a : b));
+  const current = experience.find((job) => job.endDate === 'Present');
+  const currentRole = current?.roles?.[0];
+
+  const stats = [
+    { value: yearOf(firstJob.startDate), label: 'Writing code since' },
+    current && { value: `${yearsBetween(current.startDate, 'Present')} yrs`, label: `At ${current.company}` },
+    currentRole && { value: yearOf(currentRole.startDate), label: `${currentRole.position.replace(/ Software/, '')} since` },
+  ].filter(Boolean);
 
   return (
-      <section id="about" className="section about-section">
-      <div className="container">
-        <div className="about-content scroll-reveal">
-          {profilePictureUrl && (
-            <div className="about-profile-picture">
-              <img
-                src={profilePictureUrl}
-                alt={`${about.name} profile picture`}
-                loading="eager"
-              />
-            </div>
-          )}
-          <div className="about-header">
-            <h1 className="about-name">
-              <span className="text-gradient">{about.name}</span>
-            </h1>
-            <h2 className="about-title">{about.title}</h2>
-            <p className="about-location">{about.location}</p>
+    <Section id="about" title="About">
+      <p className="lead">{about.summary}</p>
+      <dl className="stats">
+        {stats.map(({ value, label }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
-          <div className="about-text">
-            <p>{about.summary}</p>
-          </div>
-          <div className="about-links">
-            {about.email && (
-              <a href={`mailto:${about.email}`} className="contact-link">
-                Email
-              </a>
-            )}
-            {about.linkedin && (
-              <a href={about.linkedin} target="_blank" rel="noopener noreferrer" className="contact-link">
-                LinkedIn
-              </a>
-            )}
-            {about.github && (
-              <a href={about.github} target="_blank" rel="noopener noreferrer" className="contact-link">
-                GitHub
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
+        ))}
+      </dl>
+    </Section>
   );
 };
 
 export default About;
-
