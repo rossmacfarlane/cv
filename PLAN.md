@@ -45,7 +45,7 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [ ] Wallpaper picker (and a light mode for apps)
 - [ ] Optional sounds and haptics (off by default)
 - [ ] More hidden easter eggs (e.g. long-press the profile widget)
-- [ ] **Achievements**: a little toast for each secret found, and "3/8 secrets found" somewhere to tempt people to find the rest
+- [x] **Achievements**: 13 secrets across both sites, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/13 secrets found" on the classic site
 - [ ] **Mini-game in the terminal**: `play snake` (or similar) with a high score
 - [ ] **"Do a barrel roll"**: type it (or a terminal command) and the classic site spins 360°
 - [ ] **Gravity mode**: everything on the classic site falls to the bottom and can be dragged around

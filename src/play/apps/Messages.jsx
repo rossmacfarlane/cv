@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cvData } from '../../data/cvData';
 import { getAssetUrl } from '../../utils/logoUtils';
 import { prefersReducedMotion } from '../utils';
+import { unlock } from '../../utils/achievements';
 
 const { about, experience, skills } = cvData;
 const currentJob = experience.find((job) => job.endDate === 'Present') ?? experience[0];
@@ -139,6 +140,7 @@ const Messages = ({ openApp }) => {
     transcript.current = [...transcript.current, mine, ...question.reply.map(fromRoss)];
     saveChat(transcript.current, nowAsked);
     setAsked(nowAsked);
+    if (nowAsked.length === QUESTIONS.length) unlock('chatty');
     setMessages((m) => [...m, mine]);
     say(question.reply);
   };

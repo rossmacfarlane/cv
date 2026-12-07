@@ -9,12 +9,28 @@ import Contact from './components/Contact';
 import AICredit from './components/AICredit';
 import KonamiOverlay from './components/KonamiOverlay';
 import { useKonami } from './utils/useKonami';
+import AchievementToasts from './components/AchievementToasts';
+import { checkNightOwl, unlock } from './utils/achievements';
 import { initScrollReveal } from './utils/animations';
 import './App.css';
 
 function App() {
   const [cheatCode, setCheatCode] = useState(false);
-  useKonami(useCallback(() => setCheatCode(true), []), { touch: true });
+  useKonami(
+    useCallback(() => {
+      unlock('konami');
+      setCheatCode(true);
+    }, []),
+    { touch: true },
+  );
+
+  useEffect(() => {
+    checkNightOwl();
+    // Fires for the PDF button and for Ctrl/Cmd+P.
+    const onPrint = () => unlock('pdf');
+    window.addEventListener('beforeprint', onPrint);
+    return () => window.removeEventListener('beforeprint', onPrint);
+  }, []);
 
   useEffect(() => {
     // Initialize scroll reveal animations
@@ -33,6 +49,7 @@ function App() {
         <Contact />
       </main>
       <AICredit />
+      <AchievementToasts />
       {cheatCode && <KonamiOverlay />}
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import MatrixRain from '../../components/MatrixRain';
+import { addProgress, unlock } from '../../utils/achievements';
 import { cvData } from '../../data/cvData';
 import { completeCommand, runCommand } from './terminalCommands';
 import { THEMES, findTheme, loadTheme, saveTheme, themeStyle } from './terminalThemes';
@@ -63,12 +64,15 @@ const Terminal = ({ openApp, goHome, secret = false }) => {
   const changeTheme = (id) => {
     setTheme(id);
     saveTheme(id);
+    addProgress('themes', id, 5);
   };
 
   const run = (command) => {
     const trimmed = command.trim();
     const nextHistory = trimmed ? [...history, trimmed] : history;
-    const { lines, action } = runCommand(trimmed, { history: nextHistory, theme });
+    const { lines, action, achievement } = runCommand(trimmed, { history: nextHistory, theme });
+    if (trimmed) unlock('hacker');
+    if (achievement) unlock(achievement);
 
     setHistory(nextHistory);
     setHistoryIndex(null);
