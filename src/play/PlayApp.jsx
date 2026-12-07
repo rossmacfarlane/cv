@@ -85,7 +85,7 @@ const PlayApp = () => {
                 <span className="app-header-spacer" />
               </header>
               <div className="app-body">
-                <AppComponent openApp={openApp} />
+                <AppComponent openApp={openApp} goHome={goHome} />
               </div>
             </section>
           )}

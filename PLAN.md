@@ -37,7 +37,7 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 
 ## Phase 3: Fun extras
 
-- [ ] **Terminal app**: type `whoami`, `skills`, `experience`, `contact`, `help`
+- [x] **Terminal app**: `help`, `whoami`, `experience`, `job <n>`, `skills`, `contact`, `neofetch`, `ls`/`cat`, tab completion, ↑/↓ history, tap-to-run shortcuts for phones, and a few hidden commands
 - [ ] Konami code on the classic site jumps into Play mode
 - [ ] Wallpaper picker (and a light mode for apps)
 - [ ] Optional sounds and haptics (off by default)

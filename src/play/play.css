@@ -848,6 +848,100 @@ a {
   margin-top: 8px;
 }
 
+/* ---------- Terminal ---------- */
+
+.app-icon-tile.text-icon {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+.app-window:has(.terminal) .app-body {
+  background: #050507;
+}
+
+.terminal {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e5e7eb;
+  cursor: text;
+}
+
+.term-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.term-prompt {
+  color: #4ade80;
+  flex-shrink: 0;
+}
+
+.term-accent {
+  color: #4ade80;
+}
+
+.term-muted {
+  color: var(--text-muted);
+}
+
+.term-error {
+  color: #f87171;
+}
+
+.term-bullet {
+  /* Wrapped lines line up under the text, not the bullet */
+  padding-left: 4ch;
+  text-indent: -2ch;
+}
+
+.term-link {
+  display: block;
+  color: #60a5fa;
+}
+
+.term-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.term-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  /* 16px stops iOS zooming in when the input is focused */
+  font-size: max(16px, 1em);
+  caret-color: #4ade80;
+}
+
+.term-shortcuts {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.term-shortcuts button {
+  padding: 5px 10px;
+  border: 1px solid #1f2937;
+  border-radius: 6px;
+  background: #111827;
+  color: #4ade80;
+  font: inherit;
+  font-size: 12px;
+}
+
 /* ---------- Animations ---------- */
 
 @keyframes app-open {
