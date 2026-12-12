@@ -2,6 +2,7 @@ import { cvData } from '../../data/cvData';
 import { formatMonth } from '../utils';
 import { THEMES, findTheme } from './terminalThemes';
 import { ACHIEVEMENTS, unlockedIds } from '../../utils/achievements';
+import { WALLPAPERS, loadWallpaper } from '../wallpapers';
 
 // Each command returns { lines, action, achievement }.
 // A line is a string, or { text, tone } (tone: 'accent' | 'muted' | 'error' | 'bullet' | 'help'),
@@ -38,6 +39,7 @@ const HELP = [
   ['ls / cat', 'poke around the files'],
   ['snake', 'play a game of snake 🐍'],
   ['theme [name]', 'change colours, e.g. theme dracula'],
+  ['wallpaper [name]', "change the phone's wallpaper"],
   ['achievements', 'secrets you have found'],
   ['history', 'commands you have typed'],
   ['clear', 'clear the screen'],
@@ -52,7 +54,7 @@ const FILES = {
   'projects/': null,
 };
 
-const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'trophies', 'mail'];
+const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'trophies', 'settings', 'mail'];
 
 const commands = {
   help: () => ({
@@ -204,6 +206,36 @@ const commands = {
     return { lines: [`Theme set to ${found.name} 🎨`], action: { theme: chosen } };
   },
 
+  wallpaper: (args) => {
+    const unlocked = unlockedIds();
+    const available = WALLPAPERS.filter((w) => !w.secret || unlocked.includes(w.secret));
+    const current = loadWallpaper();
+    const id = args[0]?.toLowerCase();
+    if (!id) {
+      return {
+        lines: [
+          'Wallpapers:',
+          ...available.map((w) => ({
+            text: `  ${w.id === current ? '●' : ' '} ${pad(w.id, 16)} ${w.name}`,
+            tone: w.id === current ? 'accent' : 'muted',
+          })),
+          ...(available.length < WALLPAPERS.length ? [{ text: '  🔒 one more, for people who follow white rabbits', tone: 'muted' }] : []),
+          '',
+          { text: "Type 'wallpaper <name>', or 'wallpaper random'. Look at the phone!", tone: 'muted' },
+        ],
+      };
+    }
+    const others = available.filter((w) => w.id !== current);
+    const chosen = id === 'random' ? others[Math.floor(Math.random() * others.length)] : WALLPAPERS.find((w) => w.id === id);
+    if (!chosen) {
+      return { lines: [{ text: `wallpaper: no wallpaper called '${id}'. Type 'wallpaper' to see them all.`, tone: 'error' }] };
+    }
+    if (!available.includes(chosen)) {
+      return { lines: [{ text: 'wallpaper: that one is still a secret. Follow the white rabbit 🐇', tone: 'error' }] };
+    }
+    return { lines: [`Wallpaper set to ${chosen.name} 🖼️  (check the phone)`], action: { wallpaper: chosen.id } };
+  },
+
   achievements: () => {
     const found = unlockedIds();
     return {
@@ -322,6 +354,13 @@ export const completeCommand = (input) => {
   if (themeMatch) {
     const options = [...Object.keys(THEMES), 'random'].filter((t) => t.startsWith(themeMatch[2].toLowerCase()));
     return options.length === 1 ? `${themeMatch[1]}${options[0]}` : input;
+  }
+  const wallpaperMatch = input.match(/^(\/?wallpaper\s+)(\S*)$/i);
+  if (wallpaperMatch) {
+    const options = [...WALLPAPERS.filter((w) => !w.secret).map((w) => w.id), 'random'].filter((w) =>
+      w.startsWith(wallpaperMatch[2].toLowerCase()),
+    );
+    return options.length === 1 ? `${wallpaperMatch[1]}${options[0]}` : input;
   }
   if (input.includes(' ')) return input;
   const slash = input.startsWith('/') ? '/' : '';
