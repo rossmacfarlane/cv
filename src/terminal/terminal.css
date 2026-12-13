@@ -1,0 +1,45 @@
+/* The terminal-only page: one big terminal window. */
+
+.terminal-page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(99, 102, 241, 0.16), transparent 55%),
+    radial-gradient(circle at 90% 100%, rgba(16, 185, 129, 0.1), transparent 50%),
+    var(--page-bg);
+}
+
+.terminal-page .term-window {
+  max-width: 1040px;
+  font-size: 15px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html.barrel-roll .terminal-page {
+  animation: barrel-roll 1.2s ease-in-out;
+}
+
+@media (max-width: 600px) {
+  .terminal-page {
+    padding: 0;
+  }
+
+  .terminal-page .term-window {
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 13px;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
