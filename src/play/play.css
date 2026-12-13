@@ -2569,3 +2569,477 @@ html.barrel-roll .desk {
     animation: none;
   }
 }
+
+/* ---------- Map ---------- */
+
+.app-body.full-bleed {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+.map-app {
+  --sea: #0c1f33;
+  --land: #1d3a2b;
+  --coast: #3d6b50;
+  --loch: #1c4466;
+  --route: #a5b4fc;
+  --pin-bg: #f5f5f7;
+  --pin-text: #1c1c1e;
+  --halo: rgba(8, 12, 20, 0.85);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sea);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.phone-screen[data-appearance='light'] .map-app {
+  --sea: #cfe3f2;
+  --land: #eef2e1;
+  --coast: #9fb58c;
+  --loch: #9cc4e4;
+  --route: #4f46e5;
+  --pin-bg: #ffffff;
+  --pin-text: #1c1c1e;
+  --halo: rgba(255, 255, 255, 0.9);
+}
+
+.map-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map-sea {
+  fill: var(--sea);
+}
+
+.map-land {
+  fill: var(--land);
+  stroke: var(--coast);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.map-loch {
+  stroke: var(--loch);
+  stroke-linecap: round;
+}
+
+.map-leg {
+  fill: none;
+  stroke: var(--route);
+  stroke-linecap: round;
+  stroke-dasharray: 0.012 0.018;
+  opacity: 0.45;
+}
+
+.map-leg.travelled {
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.map-leg.latest {
+  stroke-dasharray: 1;
+  animation: map-draw 0.9s ease-out both;
+}
+
+@keyframes map-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.map-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.map-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--text-muted);
+  opacity: 0.8;
+  white-space: nowrap;
+  transition: opacity 0.3s;
+}
+
+.map-label.sea {
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.map-label.hidden {
+  opacity: 0;
+}
+
+.map-pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  pointer-events: none;
+  cursor: pointer;
+  /* The dot sits on the place; the label hangs off to the right. */
+  transform: translate(-17px, -50%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map-pin.left {
+  flex-direction: row-reverse;
+  text-align: right;
+  transform: translate(calc(-100% + 17px), -50%);
+}
+
+.map-pin-dot {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--pin-bg);
+  color: var(--pin-text);
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s;
+}
+
+.map-pin:not(.seen) .map-pin-dot {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 2px var(--route);
+}
+
+.map-pin.active .map-pin-dot {
+  transform: scale(1.2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--route);
+}
+
+.map-pin.active .map-pin-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--route);
+  animation: map-pulse 1.8s ease-out infinite;
+}
+
+.map-pin-dot {
+  position: relative;
+  pointer-events: auto; /* only the dot is tappable, so labels never block a pin */
+}
+
+@keyframes map-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.map-pin-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  font-size: 12px;
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--halo), 0 0 6px var(--halo), 0 0 10px var(--halo);
+}
+
+.map-pin-label.hidden {
+  display: none;
+}
+
+.map-pin-label strong {
+  font-size: 13px;
+}
+
+.map-pin-label span {
+  color: var(--text-muted);
+}
+
+.map-pin:focus-visible {
+  outline: none;
+}
+
+.map-pin:focus-visible .map-pin-dot {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.map-nessie {
+  position: absolute;
+  transform: translate(-50%, -70%);
+  padding: 4px;
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: map-surface 4.5s ease-in-out both;
+}
+
+@keyframes map-surface {
+  0%,
+  100% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  15%,
+  85% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.map-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.map-hud-right {
+  display: flex;
+  gap: 6px;
+}
+
+.map-chip {
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(15, 15, 20, 0.72);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.map-zoom-out {
+  pointer-events: auto;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 5px 10px;
+}
+
+.map-bubble {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.map-card {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: 44%;
+  padding: 14px 14px 10px;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.map-card-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.map-card-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 22px;
+}
+
+.map-card-year {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.map-card h2 {
+  margin: 1px 0 0;
+  font-size: 17px;
+}
+
+.map-card-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.map-card-body {
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.map-card-body p {
+  margin: 0 0 8px;
+}
+
+.map-card-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-card-intro h2 {
+  margin: 0 0 4px;
+}
+
+.map-card-intro p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.map-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--surface-2);
+}
+
+.map-start {
+  flex: 1;
+  padding: 11px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bubble-me);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-step {
+  min-width: 40px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.map-step.wide {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.map-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.map-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.map-dot {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+}
+
+.map-dot::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+}
+
+.map-dot.seen::before {
+  background: var(--text-muted);
+}
+
+.map-dot.active::before {
+  inset: 5px;
+  background: var(--accent);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-leg.latest,
+  .map-pin.active .map-pin-dot::after,
+  .map-nessie {
+    animation: none;
+  }
+
+  .map-label {
+    transition: none;
+  }
+}

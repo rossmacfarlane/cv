@@ -28,6 +28,8 @@ export const ACHIEVEMENTS = [
   { id: 'ssh', icon: '🖥️', title: 'Logged in', description: 'Used the terminal-only CV', hint: "Some people would rather read a CV in a terminal. There's a version for them" },
   { id: 'story', icon: '📖', title: 'Based on a true story', description: 'Reached the real ending of the Story', hint: 'Live the career one choice at a time, and make the right calls' },
   { id: 'multiverse', icon: '🌌', title: 'Multiverse', description: 'Found every ending in the Story', hint: 'Every wrong turn in the Story has its own ending. Find them all' },
+  { id: 'explorer', icon: '🗺️', title: 'Explorer', description: 'Visited every stop on the Map', hint: 'Follow the route on the Map to the end' },
+  { id: 'nessie', icon: '🦕', title: 'Believer', description: 'Spotted Nessie', hint: 'Keep an eye on Loch Ness, on the Map' },
   { id: 'completionist', icon: '🏆', title: 'Completionist', description: 'Found every other secret', hint: 'Find all the others' },
 ];
 
