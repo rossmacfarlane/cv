@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import MatrixRain from '../../components/MatrixRain';
 import Snake from './Snake';
 import { setWallpaper } from '../wallpapers';
+import { setAppearance } from '../appearance';
 import { doBarrelRoll } from '../../utils/barrelRoll';
 import { addProgress, unlock } from '../../utils/achievements';
 import { cvData } from '../../data/cvData';
@@ -97,6 +98,7 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
     if (action?.exit) setTimeout(goHome, 400);
     if (action?.cheatCode) setTimeout(() => onCheatCode?.(), 900);
     if (action?.barrelRoll) doBarrelRoll();
+    if (action?.appearance) setAppearance(action.appearance);
     if (action?.visitClassic) {
       setTimeout(() => {
         window.location.href = `${import.meta.env.BASE_URL}?${action.visitClassic}`;

@@ -43,7 +43,7 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [x] `/help` (and `?`, `man`), and "did you mean…?" for typos
 - [x] Konami code (↑↑↓↓←→←→BA on a keyboard; **on phones, tap the RM logo 7 times**, Android developer-options style, with a "You are now 3 steps away from being a developer" countdown). Matrix digital rain fills the screen, "Wake up, Neo…" types out, then it lands in the Terminal in Matrix mode. The `konami` terminal command triggers it too. (A swipe version also exists but is unreliable on real phones.)
 - [x] **Wallpaper picker**: a **Settings** app with 8 wallpapers (including a Highlands one) plus a secret Matrix one unlocked by the Konami code, a "Surprise me" button, and a `wallpaper` terminal command. Remembered between visits; trying 5 unlocks 🖼️ Interior designer
-- [ ] Light mode for the Play mode apps (could live in Settings)
+- [x] Light mode for the Play mode apps (Settings → Appearance: light, dark or auto; also `appearance` in the terminal)
 - [ ] Optional sounds and haptics (off by default)
 - [ ] More hidden easter eggs (e.g. long-press the profile widget)
 - [x] **Achievements**: 18 secrets across both sites, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/18 secrets found" on the classic site
