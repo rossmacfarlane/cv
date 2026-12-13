@@ -343,6 +343,152 @@ a {
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
+/* ---------- Jiggle mode (hold an app) ---------- */
+
+.app-icon-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.app-icon {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.jiggling .app-icon-wrap {
+  animation: jiggle 0.28s ease-in-out infinite alternate;
+  animation-delay: var(--jiggle-delay, 0s);
+}
+
+@keyframes jiggle {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
+.jiggling .app-icon:hover .app-icon-tile,
+.jiggling .app-icon:active .app-icon-tile {
+  transform: none;
+}
+
+.app-remove {
+  position: absolute;
+  top: -7px;
+  left: calc(50% - 38px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0 0 2px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(60, 60, 67, 0.85);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.jiggle-done {
+  position: absolute;
+  top: 54px;
+  right: 18px;
+  z-index: 5;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jiggling .app-icon-wrap {
+    animation: none;
+  }
+}
+
+/* iPhone-style alert, used by jiggle mode */
+.phone-alert-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.35);
+  animation: fade-in 150ms ease;
+}
+
+.phone-alert {
+  width: min(270px, 100%);
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(40, 40, 46, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: #fff;
+  text-align: center;
+  animation: alert-in 180ms ease;
+}
+
+.phone-alert-title {
+  margin: 18px 16px 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.phone-alert-body {
+  margin: 0 16px 18px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.phone-alert-buttons {
+  display: flex;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.phone-alert-buttons button {
+  flex: 1;
+  padding: 11px;
+  border: 0;
+  background: none;
+  color: #4a9dff;
+  font-size: 17px;
+}
+
+.phone-alert-buttons button + button {
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.phone-alert-buttons .danger {
+  color: #ff453a;
+  font-weight: 600;
+}
+
+@keyframes alert-in {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .app-badge {
   position: absolute;
   top: -6px;

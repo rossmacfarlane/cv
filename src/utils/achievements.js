@@ -20,6 +20,7 @@ export const ACHIEVEMENTS = [
   { id: 'retro', icon: '👾', title: 'Insert coin', description: 'Played the CV in 8-bit', hint: 'How many bits did old consoles have? Type it' },
   { id: 'decorator', icon: '🖼️', title: 'Interior designer', description: 'Tried 5 wallpapers', hint: 'Make the phone your own' },
   { id: 'snake', icon: '🐍', title: 'Snake charmer', description: 'Scored 10 in Snake', hint: 'Some terminals hide a game' },
+  { id: 'jiggle', icon: '🫨', title: 'Wiggle room', description: 'Made the apps jiggle', hint: 'Press and hold an app, like you would on a real phone' },
   { id: 'completionist', icon: '🏆', title: 'Completionist', description: 'Found every other secret', hint: 'Find all the others' },
 ];
 
