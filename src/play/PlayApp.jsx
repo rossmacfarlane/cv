@@ -12,6 +12,7 @@ import { saveTheme } from './apps/terminalThemes';
 import AchievementToasts from '../components/AchievementToasts';
 import { addProgress, checkNightOwl, unlock } from '../utils/achievements';
 import { useWallpaper } from './wallpapers';
+import { useAppearance } from './appearance';
 
 const CLASSIC_URL = import.meta.env.BASE_URL;
 
@@ -25,6 +26,7 @@ const cameFromKonami = () => new URLSearchParams(window.location.search).has('ko
 const PlayApp = () => {
   const now = useClock();
   const wallpaper = useWallpaper();
+  const { resolved: appearance } = useAppearance();
   const [appId, setAppId] = useState(appFromHash);
   const [locked, setLocked] = useState(() => !appFromHash());
   const [unread, setUnread] = useState(true);
@@ -132,7 +134,11 @@ const PlayApp = () => {
 
         <div className="phone">
           <div className="phone-island" aria-hidden="true" />
-          <div className="phone-screen" style={{ '--wallpaper': wallpaper.background }}>
+          <div
+            className={`phone-screen ${app && !onLaptop ? 'app-open' : ''}`}
+            data-appearance={appearance}
+            style={{ '--wallpaper': wallpaper.background }}
+          >
             <StatusBar now={now} />
 
             {locked ? (

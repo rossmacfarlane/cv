@@ -3,6 +3,7 @@ import { formatMonth } from '../utils';
 import { THEMES, findTheme } from './terminalThemes';
 import { ACHIEVEMENTS, unlockedIds } from '../../utils/achievements';
 import { WALLPAPERS, loadWallpaper } from '../wallpapers';
+import { APPEARANCES, loadAppearance } from '../appearance';
 
 // Each command returns { lines, action, achievement }.
 // A line is a string, or { text, tone } (tone: 'accent' | 'muted' | 'error' | 'bullet' | 'help'),
@@ -40,6 +41,7 @@ const HELP = [
   ['snake', 'play a game of snake 🐍'],
   ['theme [name]', 'change colours, e.g. theme dracula'],
   ['wallpaper [name]', "change the phone's wallpaper"],
+  ['appearance [mode]', 'light, dark or auto for the phone apps'],
   ['achievements', 'secrets you have found'],
   ['history', 'commands you have typed'],
   ['clear', 'clear the screen'],
@@ -234,6 +236,27 @@ const commands = {
       return { lines: [{ text: 'wallpaper: that one is still a secret. Follow the white rabbit 🐇', tone: 'error' }] };
     }
     return { lines: [`Wallpaper set to ${chosen.name} 🖼️  (check the phone)`], action: { wallpaper: chosen.id } };
+  },
+
+  appearance: (args) => {
+    const id = args[0]?.toLowerCase();
+    const current = loadAppearance();
+    if (!id) {
+      return {
+        lines: [
+          'Appearance (phone apps):',
+          ...APPEARANCES.map((a) => ({
+            text: `  ${a.id === current ? '●' : ' '} ${a.id}`,
+            tone: a.id === current ? 'accent' : 'muted',
+          })),
+          '',
+          { text: "Type 'appearance light', 'appearance dark' or 'appearance auto'.", tone: 'muted' },
+        ],
+      };
+    }
+    const found = APPEARANCES.find((a) => a.id === id);
+    if (!found) return { lines: [{ text: `appearance: pick light, dark or auto.`, tone: 'error' }] };
+    return { lines: [`${found.icon} Phone apps set to ${found.name.toLowerCase()}.`], action: { appearance: found.id } };
   },
 
   achievements: () => {

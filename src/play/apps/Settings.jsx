@@ -1,11 +1,13 @@
 import { addProgress, useUnlocked } from '../../utils/achievements';
 import { WALLPAPERS, setWallpaper, useWallpaper } from '../wallpapers';
+import { APPEARANCES, setAppearance, useAppearance } from '../appearance';
 import { formatLongDate, formatTime, useClock } from '../useClock';
 
 const DECORATOR_GOAL = 5;
 
 const Settings = () => {
   const current = useWallpaper();
+  const { setting: appearance } = useAppearance();
   const unlocked = useUnlocked();
   const now = useClock();
 
@@ -28,6 +30,25 @@ const Settings = () => {
         <p className="wallpaper-preview-date">{formatLongDate(now)}</p>
         <p className="wallpaper-preview-time">{formatTime(now)}</p>
       </div>
+
+      <h2 className="settings-heading">Appearance</h2>
+      <div className="segmented" role="radiogroup" aria-label="Appearance">
+        {APPEARANCES.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            role="radio"
+            aria-checked={appearance === a.id}
+            className={appearance === a.id ? 'selected' : undefined}
+            onClick={() => setAppearance(a.id)}
+          >
+            <span aria-hidden="true">{a.icon}</span> {a.name}
+          </button>
+        ))}
+      </div>
+      <p className="settings-note muted settings-note-left">
+        {appearance === 'auto' ? 'Matches your device.' : `Apps stay ${appearance}.`} The wallpaper doesn&apos;t change.
+      </p>
 
       <div className="settings-row">
         <h2 className="settings-heading">Wallpaper</h2>

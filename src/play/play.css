@@ -9,6 +9,8 @@
   --text-muted: #9a9aa6;
   --accent: #818cf8;
   --bubble-me: #4f46e5;
+  --gold: #fbbf24;
+  --sheet-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
   --radius: 14px;
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
@@ -463,6 +465,7 @@ a {
 .chip-button.selected {
   background: var(--bubble-me);
   border-color: var(--accent);
+  color: #fff;
 }
 
 .card,
@@ -477,7 +480,7 @@ a {
   bottom: 0;
   margin-top: 16px;
   border: 1px solid var(--surface-2);
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--sheet-shadow);
   animation: slide-up 240ms ease-out both;
 }
 
@@ -569,6 +572,7 @@ a {
 .bubble.me {
   align-self: flex-end;
   background: var(--bubble-me);
+  color: #fff;
   border-bottom-right-radius: 6px;
 }
 
@@ -841,6 +845,7 @@ a {
   border: 0;
   border-radius: var(--radius);
   background: var(--bubble-me);
+  color: #fff;
   font-weight: 600;
   font-size: 16px;
 }
@@ -871,7 +876,7 @@ a {
 .trophies-count {
   font-size: 44px;
   font-weight: 800;
-  color: #fbbf24;
+  color: var(--gold);
   line-height: 1.1;
 }
 
@@ -1301,6 +1306,7 @@ a {
   padding-top: 18%;
   border-radius: 22px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 30px rgba(0, 0, 0, 0.45);
+  color: #fff;
   text-align: center;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
 }
@@ -1414,6 +1420,75 @@ a {
   margin: 4px 0 0;
   font-size: 12px;
   text-align: center;
+}
+
+/* Appearance (light / dark / auto) */
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.segmented button {
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.segmented button.selected {
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  font-weight: 600;
+}
+
+.settings-note-left {
+  margin-top: -8px;
+  text-align: left;
+}
+
+/* ---------- Light mode for the apps ----------
+   Only the app window changes: the wallpaper, lock and home screens stay put. */
+
+.phone-screen[data-appearance='light'] .app-window {
+  --screen-bg: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #e5e5ea;
+  --text: #1c1c1e;
+  --text-muted: #6e6e73;
+  --accent: #4f46e5;
+  --bubble-me: #4f46e5;
+  --gold: #b45309;
+  --sheet-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+  color-scheme: light;
+  color: var(--text);
+}
+
+.phone-screen[data-appearance='light'] .app-window a {
+  color: var(--accent);
+}
+
+.phone-screen[data-appearance='light'] .app-header {
+  background: rgba(249, 249, 251, 0.92);
+}
+
+.phone-screen[data-appearance='light'] .job-logo {
+  box-shadow: 0 0 0 1px var(--surface-2);
+}
+
+/* Dark status bar and home bar over a light app */
+.phone-screen[data-appearance='light'].app-open .status-bar {
+  color: #1c1c1e;
+}
+
+.phone-screen[data-appearance='light'].app-open .home-indicator::after {
+  background: rgba(0, 0, 0, 0.35);
 }
 
 /* ---------- Snake (inside the terminal) ---------- */
