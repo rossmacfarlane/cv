@@ -51,7 +51,7 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
   - Working **side buttons** on the desktop phone: lock, screen off, volume (with a volume pill). Five quick presses of the side button (or `sos` in the terminal) call **Emergency Stack Overflow**. 🆘 Stack Overflow
   - The **tab title** asks you to come back when you switch tabs, on both sites. 👋 Don't go!
   - A custom **404 page** in terminal style, with a "did you mean…?" guess. 🧭 Off the map
-- [x] **Achievements**: 26 secrets across the site, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/26 secrets found" on the classic site
+- [x] **Achievements**: 28 secrets across the site, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/28 secrets found" on the classic site
 - [x] **Snake in the terminal**: `snake` / `play snake` (or the shortcut button). Arrow keys or WASD on a keyboard; on phones, an on-screen D-pad or swipe on the board. P pauses, Q/Esc quits, and it speeds up as you eat. Best score is remembered, and scoring 10 unlocks the 🐍 Snake charmer achievement
 - [x] **"Do a barrel roll"**: type it anywhere on the classic site (or `do a barrel roll` in the terminal) and the page spins 360°. Unlocks 🌀 Do a barrel roll!
 - [x] **Gravity mode**: type `gravity` on the classic site (or run `gravity` in the Play terminal) and everything on screen falls and can be thrown around; Escape or "Put it back" restores it. Physics (matter-js) loads only when it's used. Unlocks 🍎 Newton was right
@@ -72,5 +72,5 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 ## Backlog: other creative ideas
 
 - [x] **Terminal-only version** at `/cv/terminal/`: the whole CV as a full-window terminal that starts like an SSH login. It has the same commands, themes, Snake and hidden extras as the Play terminal, and phone-only commands point to Play mode. `exit` logs out to the CV. Plain text too: `curl -s https://rossmacfarlane.github.io/cv/cv.txt` (also `cat cv.txt`). Linked from the classic sidebar. Unlocks 🖥️ Logged in
-- [ ] Explorable map: walk around a little Scotland-style map, with a building for each job
+- [x] **Explorable map** (December 2026): a Map app in Play mode. Walk a little Scotland-style map (arrows, WASD, tap or D-pad), knock on a building for each job, with sheep, a castle and Nessie in the loch
 - [x] **Story** app (choose your own path): the real career from 2009 to now, one decision at a time. The real choice is what actually happened; every other choice leads to a joke alternate-timeline ending (8 of them) that you can rewind from. Endings found are remembered, and `story` opens it from the terminal. Unlocks 📖 Based on a true story and 🌌 Multiverse

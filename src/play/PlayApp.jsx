@@ -228,7 +228,7 @@ const PlayApp = () => {
                   <h1 className="app-title">{app.name}</h1>
                   <span className="app-header-spacer" />
                 </header>
-                <div className="app-body">
+                <div className={`app-body ${app.fullBleed ? 'full-bleed' : ''}`}>
                   <AppComponent openApp={openApp} goHome={goHome} />
                 </div>
               </section>
