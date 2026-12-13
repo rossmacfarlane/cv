@@ -8,6 +8,8 @@ import Projects from './components/Projects';
 import Contact from './components/Contact';
 import KonamiOverlay from './components/KonamiOverlay';
 import { useKonami } from './utils/useKonami';
+import { useTypedPhrase } from './utils/useTypedPhrase';
+import { doBarrelRoll } from './utils/barrelRoll';
 import AchievementToasts from './components/AchievementToasts';
 import { checkNightOwl, unlock } from './utils/achievements';
 import './App.css';
@@ -19,6 +21,10 @@ function App() {
     setCheatCode(true);
   }, []);
   useKonami(startCheatCode, { touch: true });
+
+  // Hidden extras: type a phrase anywhere on the page.
+  const onPhrase = useCallback(() => doBarrelRoll(), []);
+  useTypedPhrase(['do a barrel roll', 'barrel roll'], onPhrase);
 
   useEffect(() => {
     checkNightOwl();

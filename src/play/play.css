@@ -1768,3 +1768,14 @@ a {
   font-family: ui-monospace, Menlo, Consolas, monospace;
   color: var(--text);
 }
+
+/* "Do a barrel roll" (terminal command) */
+html.barrel-roll .desk {
+  animation: barrel-roll 1.2s ease-in-out;
+}
+
+@keyframes barrel-roll {
+  to {
+    transform: rotate(360deg);
+  }
+}

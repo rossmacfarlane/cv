@@ -873,6 +873,21 @@
   }
 }
 
+/* "Do a barrel roll" */
+html.barrel-roll {
+  overflow-x: hidden;
+}
+
+html.barrel-roll .layout {
+  animation: barrel-roll 1.2s ease-in-out;
+}
+
+@keyframes barrel-roll {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ---------- Print / PDF ---------- */
 
 @media print {

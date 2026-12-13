@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import MatrixRain from '../../components/MatrixRain';
 import Snake from './Snake';
 import { setWallpaper } from '../wallpapers';
+import { doBarrelRoll } from '../../utils/barrelRoll';
 import { addProgress, unlock } from '../../utils/achievements';
 import { cvData } from '../../data/cvData';
 import { completeCommand, runCommand } from './terminalCommands';
@@ -95,6 +96,7 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
     if (action?.open) setTimeout(() => openApp(action.open), 500);
     if (action?.exit) setTimeout(goHome, 400);
     if (action?.cheatCode) setTimeout(() => onCheatCode?.(), 900);
+    if (action?.barrelRoll) doBarrelRoll();
     if (action?.game) {
       // Move focus off the text box so key presses go to the game.
       inputRef.current?.blur();
