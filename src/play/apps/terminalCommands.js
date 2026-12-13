@@ -5,6 +5,7 @@ import { ACHIEVEMENTS, unlockedIds } from '../../utils/achievements';
 import { WALLPAPERS, loadWallpaper } from '../wallpapers';
 import { APPEARANCES, loadAppearance } from '../appearance';
 import { canVibrate, loadFeedback } from '../feedback';
+import { PDF_FILE, PDF_URL } from '../../utils/cvPdf';
 
 // Each command returns { lines, action, achievement }.
 // A line is a string, or { text, tone } (tone: 'accent' | 'muted' | 'error' | 'bullet' | 'help'),
@@ -35,6 +36,7 @@ const HELP = [
   ['skills', 'languages, frameworks and tools'],
   ['projects', 'things I have built'],
   ['education', 'where I studied'],
+  ['pdf', 'download my CV as a PDF'],
   ['contact', 'how to reach me'],
   ['neofetch', 'system info, the fun way'],
   ['open <app>', 'open an app, e.g. open career'],
@@ -55,6 +57,7 @@ const FILES = {
   'about.txt': () => commands.about(),
   'contact.txt': () => commands.contact(),
   'skills.json': () => ({ lines: JSON.stringify(skills, null, 2).split('\n') }),
+  [PDF_FILE]: () => commands.pdf(),
   'experience/': null,
   'projects/': null,
 };
@@ -176,6 +179,14 @@ const commands = {
       ],
     };
   },
+
+  pdf: () => ({
+    lines: [
+      '📄 My CV, ready to save or print:',
+      { text: `  ${PDF_FILE}`, href: PDF_URL },
+    ],
+    achievement: 'pdf',
+  }),
 
   ls: () => ({ lines: [Object.keys(FILES).join('  ')] }),
 

@@ -1,5 +1,6 @@
 import { cvData } from '../data/cvData';
 import Icon from './Icon';
+import { prettyUrl } from '../utils/cvPdf';
 import Section from './Section';
 
 const Projects = () => {
@@ -24,12 +25,14 @@ const Projects = () => {
               <p className="project-links">
                 {project.url && (
                   <a href={project.url} target="_blank" rel="noopener noreferrer">
-                    Live <Icon name="arrow" size={12} />
+                    <span className="screen-label">Live</span>
+                    <span className="print-label">{prettyUrl(project.url)}</span> <Icon name="arrow" size={12} />
                   </a>
                 )}
                 {project.github && (
                   <a href={project.github} target="_blank" rel="noopener noreferrer">
-                    Code <Icon name="arrow" size={12} />
+                    <span className="screen-label">Code</span>
+                    <span className="print-label">{prettyUrl(project.github)}</span> <Icon name="arrow" size={12} />
                   </a>
                 )}
               </p>

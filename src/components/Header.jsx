@@ -4,6 +4,9 @@ import { cvData } from '../data/cvData';
 import { getAssetUrl } from '../utils/logoUtils';
 import { useTheme } from '../utils/theme';
 import Icon from './Icon';
+import { PDF_FILE, PDF_URL, prettyUrl } from '../utils/cvPdf';
+import { unlock } from '../utils/achievements';
+import { track } from '../utils/analytics';
 
 const SECTIONS = [
   { id: 'about', label: 'About' },
@@ -19,6 +22,17 @@ const TAPS_NEEDED = 7;
 const TAP_GAP_MS = 1500;
 
 const PLAY_URL = `${import.meta.env.BASE_URL}play/`;
+const SITE_URL = 'https://rossmacfarlane.github.io/cv/';
+
+// The PDF is made when the site is built, so in development fall back to printing.
+const onPdfClick = (e) => {
+  unlock('pdf');
+  track('pdf-download', 'Downloaded the PDF');
+  if (import.meta.env.DEV) {
+    e.preventDefault();
+    window.print();
+  }
+};
 
 /** Which section is on screen, for highlighting the nav. */
 const useActiveSection = () => {
@@ -165,9 +179,9 @@ const Header = ({ onSecret }) => {
         </div>
         <nav id="topbar-menu" className="topbar-menu" hidden={!menuOpen} aria-label="Sections">
           <ul>{navLinks}</ul>
-          <button type="button" className="text-button" onClick={() => window.print()}>
-            <Icon name="download" /> Save as PDF
-          </button>
+          <a className="text-button" href={PDF_URL} download={PDF_FILE} onClick={onPdfClick}>
+            <Icon name="download" /> Download PDF
+          </a>
         </nav>
       </header>
 
@@ -188,24 +202,30 @@ const Header = ({ onSecret }) => {
             {about.email && (
               <li>
                 <a href={`mailto:${about.email}`}>
-                  <Icon name="mail" size={14} /> Email
+                  <Icon name="mail" size={14} /> <span className="screen-label">Email</span>
+                  <span className="print-label">{about.email}</span>
                 </a>
               </li>
             )}
             {about.linkedin && (
               <li>
                 <a href={about.linkedin} target="_blank" rel="noopener noreferrer">
-                  LinkedIn <Icon name="arrow" size={12} />
+                  <span className="screen-label">LinkedIn</span>
+                  <span className="print-label">{prettyUrl(about.linkedin)}</span> <Icon name="arrow" size={12} />
                 </a>
               </li>
             )}
             {about.github && (
               <li>
                 <a href={about.github} target="_blank" rel="noopener noreferrer">
-                  GitHub <Icon name="arrow" size={12} />
+                  <span className="screen-label">GitHub</span>
+                  <span className="print-label">{prettyUrl(about.github)}</span> <Icon name="arrow" size={12} />
                 </a>
               </li>
             )}
+            <li className="print-only">
+              <a href={SITE_URL}>{prettyUrl(SITE_URL)}</a>
+            </li>
           </ul>
         </div>
 
@@ -217,9 +237,16 @@ const Header = ({ onSecret }) => {
           <a className="play-link" href={PLAY_URL} title="The fun version of this CV">
             <Icon name="sparkles" /> Play mode
           </a>
-          <button type="button" className="icon-button" onClick={() => window.print()} aria-label="Download CV as PDF" title="Save as PDF">
+          <a
+            className="icon-button"
+            href={PDF_URL}
+            download={PDF_FILE}
+            onClick={onPdfClick}
+            aria-label="Download CV as PDF"
+            title="Download PDF"
+          >
             <Icon name="download" />
-          </button>
+          </a>
           {themeButton}
         </div>
       </aside>

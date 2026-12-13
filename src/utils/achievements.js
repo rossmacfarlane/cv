@@ -13,7 +13,7 @@ export const ACHIEVEMENTS = [
   { id: 'themes', icon: '🎨', title: 'Fashionista', description: 'Tried 5 terminal themes', hint: 'Make the terminal look nice' },
   { id: 'coffee', icon: '☕', title: 'Caffeinated', description: 'Made a coffee in the terminal', hint: 'Developers run on…' },
   { id: 'konami', icon: '🐇', title: 'Follow the white rabbit', description: 'Entered the Konami code', hint: 'An old cheat code still works here. On a phone? Think Android developer options' },
-  { id: 'pdf', icon: '🖨️', title: 'Old school', description: 'Printed the classic CV', hint: 'Some people still like paper' },
+  { id: 'pdf', icon: '🖨️', title: 'Old school', description: 'Downloaded or printed the CV', hint: 'Some people still like paper' },
   { id: 'night-owl', icon: '🦉', title: 'Night owl', description: 'Visited between midnight and 5am', hint: 'Come back late at night' },
   { id: 'barrel-roll', icon: '🌀', title: 'Do a barrel roll!', description: 'Spun the page', hint: 'Type what a famous fox pilot would say' },
   { id: 'gravity', icon: '🍎', title: 'Newton was right', description: 'Turned on gravity mode', hint: 'What goes up must come down. Try typing it' },

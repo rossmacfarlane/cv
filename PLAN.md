@@ -58,10 +58,10 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 
 - [x] **Restyle**: sticky sidebar (name, photo, links, section nav) with the CV on the right; one column with a slim top bar and menu on phones. Experience is always open, with FanDuel's roles as a progression and the short pre-2010 jobs grouped under "Earlier". Skills split into "Day to day" and "Also worked with". Projects without the filter chips. Geist type, teal accent, tidier print/PDF layout (4 pages)
 
-- [ ] Real downloadable PDF of the CV (instead of the print dialog)
+- [x] Real downloadable PDF of the CV: made from the print layout on every deploy (`npm run pdf` after a build), with clickable links and page numbers. Also `pdf` in the Play terminal
 - [x] 1200×630 preview images for links shared on LinkedIn/Slack, one for each version (`node scripts/og/make-og-images.mjs` redraws them)
 - [x] Content refresh (December 2026): new summary, tighter job bullets, consistent locations, typo fixes, jobs in date order
-- [ ] Privacy-friendly visitor stats, to see if anyone uses Play mode
+- [x] Privacy-friendly visitor stats with GoatCounter (no cookies; skips Do Not Track). Counts page views, Play mode apps opened, terminal commands used, PDF downloads and secrets found. Off until a site code is set in `src/utils/analytics.js`
 - [x] Light/dark theme toggle (follows the system until you pick one, and remembers it)
 
 ## Backlog: other creative ideas

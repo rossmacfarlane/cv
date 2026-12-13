@@ -7,7 +7,8 @@ import { feedback, setFeedback } from '../feedback';
 import { doBarrelRoll } from '../../utils/barrelRoll';
 import { addProgress, unlock } from '../../utils/achievements';
 import { cvData } from '../../data/cvData';
-import { completeCommand, runCommand } from './terminalCommands';
+import { COMMAND_NAMES, completeCommand, runCommand } from './terminalCommands';
+import { track } from '../../utils/analytics';
 import { THEMES, findTheme, loadTheme, saveTheme, themeStyle } from './terminalThemes';
 
 const user = cvData.about.name.split(' ')[0].toLowerCase();
@@ -78,6 +79,9 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
     const nextHistory = trimmed ? [...history, trimmed] : history;
     const { lines, action, achievement } = runCommand(trimmed, { history: nextHistory, theme });
     if (trimmed) unlock('hacker');
+    // Only the command's name is counted, and only if it's a real command.
+    const name = trimmed.split(/\s+/)[0].toLowerCase().replace(/^\//, '');
+    if (COMMAND_NAMES.includes(name)) track(`terminal-${name}`, `Terminal: ${name}`);
     if (achievement) unlock(achievement);
 
     setHistory(nextHistory);

@@ -2,6 +2,7 @@ import { cvData } from '../data/cvData';
 import { ACHIEVEMENTS, useUnlocked } from '../utils/achievements';
 import { NOW } from '../utils/dates';
 import AICredit from './AICredit';
+import { analyticsEnabled } from '../utils/analytics';
 import Icon from './Icon';
 import Section from './Section';
 
@@ -39,6 +40,9 @@ const Contact = () => {
         <p>
           © {NOW.getFullYear()} {about.name} · Built with React and Vite <AICredit />
         </p>
+        {analyticsEnabled && (
+          <p className="footer-note">Visits are counted anonymously with GoatCounter: no cookies, nothing personal.</p>
+        )}
         <a className="secrets-counter" href={`${import.meta.env.BASE_URL}play/#trophies`}>
           🏆 {found}/{ACHIEVEMENTS.length} secrets found
         </a>

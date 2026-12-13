@@ -16,6 +16,7 @@ import { startEightBit } from './utils/eightBit';
 import AchievementToasts from './components/AchievementToasts';
 import { checkNightOwl, unlock } from './utils/achievements';
 import './App.css';
+import { track } from './utils/analytics';
 
 function App() {
   const [cheatCode, setCheatCode] = useState(false);
@@ -97,7 +98,10 @@ function App() {
   useEffect(() => {
     checkNightOwl();
     // Fires for the PDF button and for Ctrl/Cmd+P.
-    const onPrint = () => unlock('pdf');
+    const onPrint = () => {
+      unlock('pdf');
+      track('print', 'Printed the CV');
+    };
     window.addEventListener('beforeprint', onPrint);
     return () => window.removeEventListener('beforeprint', onPrint);
   }, []);
