@@ -1,0 +1,70 @@
+import { addProgress, useUnlocked } from '../../utils/achievements';
+import { WALLPAPERS, setWallpaper, useWallpaper } from '../wallpapers';
+import { formatLongDate, formatTime, useClock } from '../useClock';
+
+const DECORATOR_GOAL = 5;
+
+const Settings = () => {
+  const current = useWallpaper();
+  const unlocked = useUnlocked();
+  const now = useClock();
+
+  const choose = (id) => {
+    setWallpaper(id);
+    addProgress('decorator', id, DECORATOR_GOAL);
+  };
+
+  const available = WALLPAPERS.filter((w) => !w.secret || unlocked.includes(w.secret));
+  const hidden = WALLPAPERS.length - available.length;
+
+  const surprise = () => {
+    const others = available.filter((w) => w.id !== current.id);
+    choose(others[Math.floor(Math.random() * others.length)].id);
+  };
+
+  return (
+    <div className="settings">
+      <div className="wallpaper-preview" style={{ background: current.background }} aria-hidden="true">
+        <p className="wallpaper-preview-date">{formatLongDate(now)}</p>
+        <p className="wallpaper-preview-time">{formatTime(now)}</p>
+      </div>
+
+      <div className="settings-row">
+        <h2 className="settings-heading">Wallpaper</h2>
+        <button type="button" className="settings-link" onClick={surprise}>
+          🎲 Surprise me
+        </button>
+      </div>
+
+      <ul className="wallpaper-grid">
+        {available.map((w) => (
+          <li key={w.id}>
+            <button
+              type="button"
+              className={`wallpaper-option ${w.id === current.id ? 'selected' : ''}`}
+              onClick={() => choose(w.id)}
+              aria-pressed={w.id === current.id}
+            >
+              <span className="wallpaper-swatch" style={{ background: w.background }} aria-hidden="true">
+                {w.id === current.id && <span className="wallpaper-check">✓</span>}
+              </span>
+              <span className="wallpaper-name">{w.name}</span>
+            </button>
+          </li>
+        ))}
+        {hidden > 0 && (
+          <li>
+            <span className="wallpaper-option locked" title="Find the white rabbit to unlock it">
+              <span className="wallpaper-swatch" aria-hidden="true">🔒</span>
+              <span className="wallpaper-name">Secret</span>
+            </span>
+          </li>
+        )}
+      </ul>
+
+      <p className="settings-note muted">Saved on this device. You can also type <code>wallpaper</code> in the Terminal.</p>
+    </div>
+  );
+};
+
+export default Settings;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import MatrixRain from '../../components/MatrixRain';
 import Snake from './Snake';
+import { setWallpaper } from '../wallpapers';
 import { addProgress, unlock } from '../../utils/achievements';
 import { cvData } from '../../data/cvData';
 import { completeCommand, runCommand } from './terminalCommands';
@@ -86,6 +87,10 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
     }
     setOutput((o) => [...o, { prompt: true, text: trimmed }, ...lines, '']);
     if (action?.theme) changeTheme(action.theme);
+    if (action?.wallpaper) {
+      setWallpaper(action.wallpaper);
+      addProgress('decorator', action.wallpaper, 5);
+    }
     // Give the reply a moment on screen before switching away.
     if (action?.open) setTimeout(() => openApp(action.open), 500);
     if (action?.exit) setTimeout(goHome, 400);
