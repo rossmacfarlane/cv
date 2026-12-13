@@ -3,6 +3,7 @@ import MatrixRain from '../../components/MatrixRain';
 import Snake from './Snake';
 import { setWallpaper } from '../wallpapers';
 import { setAppearance } from '../appearance';
+import { feedback, setFeedback } from '../feedback';
 import { doBarrelRoll } from '../../utils/barrelRoll';
 import { addProgress, unlock } from '../../utils/achievements';
 import { cvData } from '../../data/cvData';
@@ -99,6 +100,10 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
     if (action?.cheatCode) setTimeout(() => onCheatCode?.(), 900);
     if (action?.barrelRoll) doBarrelRoll();
     if (action?.appearance) setAppearance(action.appearance);
+    if (action?.feedback) {
+      setFeedback(action.feedback);
+      feedback('unlock');
+    }
     if (action?.visitClassic) {
       setTimeout(() => {
         window.location.href = `${import.meta.env.BASE_URL}?${action.visitClassic}`;
@@ -118,6 +123,8 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
   }, []);
 
   const onKeyDown = (e) => {
+    if (e.key === 'Enter') feedback('enter');
+    else if (e.key.length === 1 || e.key === 'Backspace') feedback('key');
     if (e.key === 'Tab') {
       e.preventDefault();
       setInput(completeCommand(input));

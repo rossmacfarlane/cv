@@ -4,6 +4,7 @@ import { THEMES, findTheme } from './terminalThemes';
 import { ACHIEVEMENTS, unlockedIds } from '../../utils/achievements';
 import { WALLPAPERS, loadWallpaper } from '../wallpapers';
 import { APPEARANCES, loadAppearance } from '../appearance';
+import { canVibrate, loadFeedback } from '../feedback';
 
 // Each command returns { lines, action, achievement }.
 // A line is a string, or { text, tone } (tone: 'accent' | 'muted' | 'error' | 'bullet' | 'help'),
@@ -39,9 +40,11 @@ const HELP = [
   ['open <app>', 'open an app, e.g. open career'],
   ['ls / cat', 'poke around the files'],
   ['snake', 'play a game of snake 🐍'],
-  ['theme [name]', 'change colours, e.g. theme dracula'],
-  ['wallpaper [name]', "change the phone's wallpaper"],
-  ['appearance [mode]', 'light, dark or auto for the phone apps'],
+  ['theme [name]', 'change the terminal colours'],
+  ['wallpaper', "change the phone's wallpaper"],
+  ['appearance', 'light, dark or auto for the apps'],
+  ['sound on', 'phone sounds (off to start with)'],
+  ['haptics on', 'buzzes, on phones that can'],
   ['achievements', 'secrets you have found'],
   ['history', 'commands you have typed'],
   ['clear', 'clear the screen'],
@@ -58,11 +61,30 @@ const FILES = {
 
 const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'trophies', 'settings', 'mail'];
 
+// `sound on`, `haptics off`, or just `sound` to see where it's at.
+const toggleFeedback = (key, name, icon, args) => {
+  const arg = args[0]?.toLowerCase();
+  const on = loadFeedback()[key];
+  const unsupported = key === 'haptics' && !canVibrate();
+  if (!arg) {
+    return {
+      lines: [
+        `${icon} ${name} ${on ? 'on' : 'off'}.`,
+        { text: `Type '${name} ${on ? 'off' : 'on'}' to change it.`, tone: 'muted' },
+      ],
+    };
+  }
+  if (arg !== 'on' && arg !== 'off') return { lines: [{ text: `${name}: say on or off.`, tone: 'error' }] };
+  const lines = [`${icon} ${name[0].toUpperCase()}${name.slice(1)} ${arg}.`];
+  if (unsupported && arg === 'on') lines.push({ text: "This browser can't vibrate (iPhones don't let websites).", tone: 'muted' });
+  return { lines, action: { feedback: { [key]: arg === 'on' } } };
+};
+
 const commands = {
   help: () => ({
     lines: [
       'Available commands:',
-      ...HELP.map(([name, desc]) => ({ text: `  ${pad(name, 13)} ${desc}`, tone: 'help' })),
+      ...HELP.map(([name, desc]) => ({ text: `  ${pad(name, 14)} ${desc}`, tone: 'help' })),
       '',
       { text: 'There are a few hidden ones too 👀', tone: 'accent' },
     ],
@@ -259,6 +281,9 @@ const commands = {
     return { lines: [`${found.icon} Phone apps set to ${found.name.toLowerCase()}.`], action: { appearance: found.id } };
   },
 
+  sound: (args) => toggleFeedback('sounds', 'sound', '🔊', args),
+  haptics: (args) => toggleFeedback('haptics', 'haptics', '📳', args),
+
   achievements: () => {
     const found = unlockedIds();
     return {
@@ -379,7 +404,7 @@ export const runCommand = (input, context = {}) => {
   if (name === 'history') {
     return { lines: (context.history ?? []).map((cmd, i) => ({ text: `${String(i + 1).padStart(3)}  ${cmd}`, tone: 'muted' })) };
   }
-  const command = commands[name];
+  const command = commands[name] ?? (name === 'sounds' ? commands.sound : undefined);
   if (command) return command(args, context);
   const suggestion = suggestFor(name);
   return {

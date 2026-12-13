@@ -2,6 +2,24 @@ import { addProgress, useUnlocked } from '../../utils/achievements';
 import { WALLPAPERS, setWallpaper, useWallpaper } from '../wallpapers';
 import { APPEARANCES, setAppearance, useAppearance } from '../appearance';
 import { formatLongDate, formatTime, useClock } from '../useClock';
+import { canVibrate, feedback, setFeedback, useFeedback } from '../feedback';
+
+const Switch = ({ label, detail, on, disabled, onChange }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={on}
+    className="switch-row"
+    disabled={disabled}
+    onClick={() => onChange(!on)}
+  >
+    <span className="switch-text">
+      <span>{label}</span>
+      {detail && <span className="muted">{detail}</span>}
+    </span>
+    <span className={`switch ${on ? 'on' : ''}`} aria-hidden="true" />
+  </button>
+);
 
 const DECORATOR_GOAL = 5;
 
@@ -10,6 +28,13 @@ const Settings = () => {
   const { setting: appearance } = useAppearance();
   const unlocked = useUnlocked();
   const now = useClock();
+  const { sounds, haptics } = useFeedback();
+  const vibrates = canVibrate();
+
+  const toggle = (key, on) => {
+    setFeedback({ [key]: on });
+    if (on) feedback('unlock');
+  };
 
   const choose = (id) => {
     setWallpaper(id);
@@ -49,6 +74,18 @@ const Settings = () => {
       <p className="settings-note muted settings-note-left">
         {appearance === 'auto' ? 'Matches your device.' : `Apps stay ${appearance}.`} The wallpaper doesn&apos;t change.
       </p>
+
+      <h2 className="settings-heading">Sounds &amp; haptics</h2>
+      <div className="switch-group">
+        <Switch label="Sounds" detail="Taps, messages and secrets" on={sounds} onChange={(on) => toggle('sounds', on)} />
+        <Switch
+          label="Haptics"
+          detail={vibrates ? 'Little buzzes as you tap' : "This browser can't vibrate"}
+          on={haptics && vibrates}
+          disabled={!vibrates}
+          onChange={(on) => toggle('haptics', on)}
+        />
+      </div>
 
       <div className="settings-row">
         <h2 className="settings-heading">Wallpaper</h2>

@@ -3,6 +3,7 @@ import { cvData } from '../../data/cvData';
 import { getAssetUrl } from '../../utils/logoUtils';
 import { prefersReducedMotion } from '../utils';
 import { unlock } from '../../utils/achievements';
+import { feedback } from '../feedback';
 
 const { about, experience, skills } = cvData;
 const currentJob = experience.find((job) => job.endDate === 'Present') ?? experience[0];
@@ -91,6 +92,7 @@ const queueMessages = (list, timers, setTyping, setMessages) => {
       setTimeout(() => {
         setTyping(false);
         setMessages((m) => [...m, fromRoss(msg)]);
+        feedback('message');
       }, delay),
     );
     delay += 200;
@@ -142,6 +144,7 @@ const Messages = ({ openApp }) => {
     setAsked(nowAsked);
     if (nowAsked.length === QUESTIONS.length) unlock('chatty');
     setMessages((m) => [...m, mine]);
+    feedback('send');
     say(question.reply);
   };
 

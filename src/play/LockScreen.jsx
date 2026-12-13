@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { cvData } from '../data/cvData';
 import { getAssetUrl } from '../utils/logoUtils';
 import { formatLongDate, formatTime } from './useClock';
+import { feedback } from './feedback';
 
 const UNLOCK_DISTANCE = 80;
 
@@ -14,6 +15,7 @@ const LockScreen = ({ now, onUnlock }) => {
   const unlock = () => {
     if (leaving) return;
     setLeaving(true);
+    feedback('unlock');
     setTimeout(onUnlock, 280);
   };
 

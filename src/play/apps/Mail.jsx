@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { cvData } from '../../data/cvData';
+import { feedback } from '../feedback';
 
 const Mail = () => {
   const { about } = cvData;
@@ -8,6 +9,7 @@ const Mail = () => {
 
   const send = (e) => {
     e.preventDefault();
+    feedback('send');
     const params = new URLSearchParams({ subject, body });
     // URLSearchParams uses "+" for spaces, which some mail apps show literally.
     window.location.href = `mailto:${about.email}?${params.toString().replace(/\+/g, '%20')}`;

@@ -13,6 +13,7 @@ import AchievementToasts from '../components/AchievementToasts';
 import { addProgress, checkNightOwl, unlock } from '../utils/achievements';
 import { useWallpaper } from './wallpapers';
 import { useAppearance } from './appearance';
+import { feedback } from './feedback';
 
 const CLASSIC_URL = import.meta.env.BASE_URL;
 
@@ -46,11 +47,13 @@ const PlayApp = () => {
 
   const openApp = useCallback((id) => {
     if (id === 'messages') setUnread(false);
+    feedback('open');
     pushedHash.current = true;
     window.location.hash = id;
   }, []);
 
   const goHome = useCallback(() => {
+    feedback('close');
     if (pushedHash.current) {
       pushedHash.current = false;
       window.history.back();
@@ -73,6 +76,18 @@ const PlayApp = () => {
     checkNightOwl();
     if (cameFromKonami()) unlock('konami');
   }, []);
+
+  // A little fanfare for each secret found.
+  useEffect(() => {
+    const onUnlocked = () => feedback('achievement');
+    window.addEventListener('achievement-unlocked', onUnlocked);
+    return () => window.removeEventListener('achievement-unlocked', onUnlocked);
+  }, []);
+
+  // Any other button on the phone gets a small tap.
+  const onScreenClick = (e) => {
+    if (e.target.closest('button, a')) feedback('tap');
+  };
 
   // Every app opened counts towards "Tourist".
   useEffect(() => {
@@ -138,6 +153,7 @@ const PlayApp = () => {
             className={`phone-screen ${app && !onLaptop ? 'app-open' : ''}`}
             data-appearance={appearance}
             style={{ '--wallpaper': wallpaper.background }}
+            onClick={onScreenClick}
           >
             <StatusBar now={now} />
 
