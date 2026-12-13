@@ -42,6 +42,7 @@ const HELP = [
   ['neofetch', 'system info, the fun way'],
   ['open <app>', 'open an app, e.g. open career'],
   ['ls / cat', 'poke around the files'],
+  ['story', 'my career, choose your own path'],
   ['snake', 'play a game of snake 🐍'],
   ['theme [name]', 'change the terminal colours'],
   ['wallpaper', "change the phone's wallpaper"],
@@ -64,7 +65,7 @@ const FILES = {
   'projects/': null,
 };
 
-const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'trophies', 'settings', 'mail'];
+const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'story', 'trophies', 'settings', 'mail'];
 
 // `sound on`, `haptics off`, or just `sound` to see where it's at.
 const toggleFeedback = (key, name, icon, args) => {
@@ -228,6 +229,8 @@ const commands = {
     ],
     achievement: 'pdf',
   }),
+
+  story: () => ({ lines: ['📖 Opening the Story… it starts in 2009.'], action: { open: 'story' } }),
 
   sos: () => ({ lines: ['🆘 Calling Emergency Stack Overflow… (look at the phone)'], action: { sos: true } }),
 
