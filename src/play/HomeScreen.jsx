@@ -9,6 +9,14 @@ const currentJob = cvData.experience.find((job) => job.endDate === 'Present');
 
 const yearsCoding = new Date().getFullYear() - firstYear;
 
+// The back of the profile widget (hold it to flip).
+const NUMBERS = [
+  { value: yearsCoding, label: 'years coding' },
+  { value: new Set(cvData.experience.map((job) => job.company)).size, label: 'companies' },
+  { value: new Set(Object.values(cvData.skills).flat()).size, label: 'technologies' },
+  { value: '∞', label: 'cups of coffee' },
+];
+
 // What "deleting" each app says, in jiggle mode.
 const REFUSALS = {
   career: `${yearsCoding} years of work. It's staying.`,
@@ -117,6 +125,13 @@ const HomeScreen = ({ apps, onOpen, unread, classicUrl, hidden }) => {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [jiggling, removing]);
 
+  // Hold the profile widget to flip it over.
+  const [flipped, setFlipped] = useState(false);
+  const widgetPress = useLongPress(() => {
+    setFlipped((f) => !f);
+    unlock('flip');
+  });
+
   const iconProps = { onOpen, jiggling, onJiggle: startJiggle, onRemove: setRemoving };
 
   return (
@@ -131,12 +146,28 @@ const HomeScreen = ({ apps, onOpen, unread, classicUrl, hidden }) => {
         </button>
       )}
 
-      <button type="button" className="widget" onClick={() => onOpen('messages')}>
-        {photo && <img src={photo} alt="" className="widget-photo" />}
-        <span className="widget-text">
-          <strong>{about.name}</strong>
-          <span>{about.title}{currentJob ? ` @ ${currentJob.company}` : ''}</span>
-          <span className="widget-meta">📍 Dunfermline · 🌦️ probably drizzle · coding since {firstYear}</span>
+      <button
+        type="button"
+        className={`widget ${flipped ? 'flipped' : ''}`}
+        onClick={() => (flipped ? setFlipped(false) : onOpen('messages'))}
+        aria-label={flipped ? `${about.name} in numbers. Tap to flip back.` : undefined}
+        {...widgetPress}
+      >
+        <span className="widget-face widget-front" aria-hidden={flipped}>
+          {photo && <img src={photo} alt="" className="widget-photo" />}
+          <span className="widget-text">
+            <strong>{about.name}</strong>
+            <span>{about.title}{currentJob ? ` @ ${currentJob.company}` : ''}</span>
+            <span className="widget-meta">📍 Dunfermline · 🌦️ probably drizzle · coding since {firstYear}</span>
+          </span>
+        </span>
+        <span className="widget-face widget-back" aria-hidden={!flipped}>
+          {NUMBERS.map((n) => (
+            <span key={n.label} className="widget-number">
+              <strong>{n.value}</strong>
+              <span>{n.label}</span>
+            </span>
+          ))}
         </span>
       </button>
 
