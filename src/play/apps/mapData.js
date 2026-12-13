@@ -1,194 +1,128 @@
 import { cvData } from '../../data/cvData';
 import { formatRange } from '../utils';
-
-// A little, very unofficial map of central Scotland (plus a signpost to
-// England). One character per tile:
-//   ^ hills   ~ water   . grass   T trees   = road   H bridge
-//   # town    h houses  letters: places (see PLACES)
-const ROWS = [
-  '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
-  '^^^~~~~~^^^T^^^^^^^TT^^^^^^^^^^^',
-  '^^~~~~~~~^^TT^^^^^^^^^^^^T^^^^~~',
-  '^^^~~~~~^^.....TT..^^^^.....^~~~',
-  '^^T^^^.......T.........TT...~~~~',
-  '^T.....T...........T.......~~~~~',
-  '~T...T....=====D...........~~~~~',
-  '~~..........=......T.....~~~~~~~',
-  '~~~.........=..........~~~~~~~~~',
-  '~~~~~~~~~~~~H~H~~~~~~~~~~~~~~~~~',
-  '~~~~~~~~~~~~H~H~~~~~~~~~~~~~~~~~',
-  '~~hh#.....T.=.=.......#hh#~~~~~~',
-  '~~#h#C#...=======###F####.~~~~~~',
-  '~~~~~~~~~.=..T..U##h#K##^^..~~~~',
-  '~~~##h##..=.....=.E###h###^..~~~',
-  '~~..#..T..=....T=.......T....~~~',
-  '~~..#..T..=.....=..T.........~~~',
-  '~..h#I##..=.....=.....T...T..~~~',
-  '~..####===......=..........T.~~~',
-  '~.....T.....T...=....T.......~~~',
-  '^..T......^^^^..=..^^^^...T..~~~',
-  '^^^^..T.^^^^^^^.=.^^^^^^^...^^~~',
-  '^^^^^^^^^^^^^^^^A^^^^^^^^^^^^^^^',
-  '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
-];
-
-export const COLS = ROWS[0].length;
-export const ROW_COUNT = ROWS.length;
-export const tileAt = (x, y) => ROWS[y]?.[x] ?? '^';
-
-const WALKABLE = new Set(['.', '=', 'H', '#']);
-export const isWalkable = (x, y) => WALKABLE.has(tileAt(x, y));
-
-export const START = { x: 14, y: 6 }; // the road outside home
+import { MAP_HEIGHT, MAP_WIDTH, POINTS } from './mapShape';
 
 const job = (company) => cvData.experience.find((j) => j.company === company);
-const jobCard = (company, icon) => {
+const year = (date) => date.slice(0, 4);
+
+const jobStop = (id, company, icon) => {
   const j = job(company);
   return {
+    id,
     icon,
+    year: year(j.startDate),
     title: j.company,
+    town: j.location.split(',')[0],
     subtitle: `${j.position} · ${formatRange(j.startDate, j.endDate)}`,
     text: [j.description],
     app: 'career',
   };
 };
-const degree = cvData.education[0];
 
-// Each letter on the map. `counts` places count towards visiting them all.
-export const PLACES = {
-  D: {
-    id: 'home',
-    counts: true,
-    icon: '🏡',
-    title: 'Home',
-    subtitle: cvData.about.location,
-    text: ['Where every commute starts. Head south and over the bridge to Edinburgh.'],
-  },
-  U: {
+const degree = cvData.education[0];
+const early = ['MP Locums', 'TomRauch.com'].map(job);
+
+// The route, in the order it happened. Each stop is a pin on the map.
+export const STOPS = [
+  {
     id: 'uni',
-    counts: true,
     icon: '🎓',
+    year: year(degree.startDate),
     title: degree.institution,
+    town: 'Edinburgh',
     subtitle: `${degree.degree} ${degree.field} · ${formatRange(degree.startDate, degree.endDate)}`,
-    text: [degree.description],
+    text: [
+      degree.description,
+      `The first paid work came while still studying: ${early
+        .map((j) => `${j.position} at ${j.company} (${formatRange(j.startDate, j.endDate)})`)
+        .join(', then ')}.`,
+    ],
     app: 'school',
   },
-  E: {
-    id: 'early',
-    counts: true,
-    icon: '🪧',
-    title: 'Where it all started',
-    subtitle: '2009–2010',
-    text: ['MP Locums', 'TomRauch.com'].map((c) => {
-      const j = job(c);
-      return `${j.position} at ${j.company} (${formatRange(j.startDate, j.endDate)}): ${j.description}`;
-    }),
-    app: 'career',
+  jobStop('credosoft', 'Credosoft', '🏢'),
+  jobStop('agria', 'Agria Pet Insurance', '🐾'),
+  jobStop('ideagen', 'Ideagen PLC', '🏭'),
+  jobStop('fanduel', 'FanDuel', '🏙️'),
+  {
+    id: 'home',
+    icon: '🏡',
+    year: 'Now',
+    title: 'Home',
+    town: cvData.about.location.split(',')[0],
+    subtitle: cvData.about.location,
+    text: ['Just over the Forth from Edinburgh. Most of the work happens from here now, with the odd trip over the bridge.'],
   },
-  C: { id: 'credosoft', counts: true, ...jobCard('Credosoft', '🏢') },
-  I: { id: 'ideagen', counts: true, ...jobCard('Ideagen PLC', '🏭') },
-  F: { id: 'fanduel', counts: true, ...jobCard('FanDuel', '🏙️') },
-  A: {
-    id: 'agria',
-    counts: true,
-    ...jobCard('Agria Pet Insurance', '🪧'),
-    title: `${job('Agria Pet Insurance').location.split(',')[0]}, England ↓`,
-    text: [`A long way south: ${job('Agria Pet Insurance').company}. ${job('Agria Pet Insurance').description}`],
-  },
-  K: {
-    id: 'castle',
-    icon: '🏰',
-    title: 'The castle',
-    subtitle: 'Edinburgh',
-    text: ['No jobs here, just a very good view and a lot of tourists.'],
-  },
+].map((stop) => ({ ...stop, point: POINTS[stop.id] }));
+
+export const WHOLE_MAP = { x0: 0, y0: 0, x1: MAP_WIDTH, y1: MAP_HEIGHT };
+
+/** The smallest box around some points, at least `min` units across. */
+export const boxAround = (points, min = 0) => {
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const grow = (lo, hi) => {
+    const extra = Math.max(0, min - (hi - lo)) / 2;
+    return [lo - extra, hi + extra];
+  };
+  const [x0, x1] = grow(Math.min(...xs), Math.max(...xs));
+  const [y0, y1] = grow(Math.min(...ys), Math.max(...ys));
+  return { x0, y0, x1, y1 };
 };
-
-export const COUNTED_PLACES = Object.values(PLACES).filter((p) => p.counts);
-
-/** What a tile looks like: { kind, emoji } */
-export const tileLook = (x, y) => {
-  const ch = tileAt(x, y);
-  if (PLACES[ch]) return { kind: 'place', emoji: PLACES[ch].icon, place: ch };
-  switch (ch) {
-    case '^':
-      return { kind: 'hill', emoji: (x * 7 + y * 3) % 4 === 0 ? '⛰️' : '' };
-    case '~':
-      return { kind: 'water', emoji: '' };
-    case 'T':
-      return { kind: 'tree', emoji: (x + y) % 3 === 0 ? '🌳' : '🌲' };
-    case '=':
-      return { kind: 'road', emoji: '' };
-    case 'H':
-      return { kind: 'bridge', emoji: '' };
-    case '#':
-      return { kind: 'town', emoji: '' };
-    case 'h':
-      return { kind: 'town', emoji: (x + y) % 2 ? '🏘️' : '🏠' };
-    default:
-      return { kind: 'grass', emoji: '' };
-  }
-};
-
-/** Which part of the map you're in, for the label at the top. */
-export const regionAt = ({ x, y }) => {
-  if (y <= 4) return 'The Highlands';
-  if (y <= 8) return 'Fife';
-  if (y <= 10) return 'The Firth of Forth';
-  if (y >= 20) return 'The Southern Uplands';
-  if (x <= 9 && y <= 14) return 'Glasgow';
-  if (x <= 9) return 'East Kilbride';
-  if (x <= 15 && y <= 14) return 'The M8';
-  if (x >= 15 && y <= 15) return 'Edinburgh';
-  return 'Central Scotland';
-};
-
-// Where Nessie surfaces, now and then.
-export const NESSIE = { x: 5, y: 2 };
-
-export const SHEEP_START = [
-  { x: 6, y: 5 },
-  { x: 22, y: 7 },
-  { x: 4, y: 19 },
-  { x: 24, y: 18 },
-];
-
-const DIRS = [
-  [0, -1],
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-];
 
 /**
- * Shortest walk from `from` to a tile next to (or on) `goal`, avoiding
- * `blocked` tiles (e.g. sheep). Returns the tiles to step on, in order.
+ * What to frame for a stop: close in on it, and keep the stop before in view
+ * too when it's a long way off, so you can see the journey.
  */
-export const findPath = (from, goal, blocked = () => false) => {
-  const key = (p) => `${p.x},${p.y}`;
-  const goalWalkable = isWalkable(goal.x, goal.y) && !blocked(goal.x, goal.y);
-  const isGoal = (p) =>
-    goalWalkable ? p.x === goal.x && p.y === goal.y : Math.abs(p.x - goal.x) + Math.abs(p.y - goal.y) === 1;
-  if (isGoal(from)) return [];
-  const previous = new Map([[key(from), null]]);
-  const queue = [from];
-  while (queue.length) {
-    const current = queue.shift();
-    for (const [dx, dy] of DIRS) {
-      const next = { x: current.x + dx, y: current.y + dy };
-      if (previous.has(key(next)) || !isWalkable(next.x, next.y) || blocked(next.x, next.y)) continue;
-      previous.set(key(next), current);
-      if (isGoal(next)) {
-        const path = [next];
-        let step = current;
-        while (step && key(step) !== key(from)) {
-          path.unshift(step);
-          step = previous.get(key(step));
-        }
-        return path;
-      }
-      queue.push(next);
+export const stopBox = (index) => {
+  const here = STOPS[index].point;
+  const before = STOPS[index - 1]?.point;
+  const far = before && Math.hypot(here[0] - before[0], here[1] - before[1]) > 100;
+  return boxAround(far ? [here, before] : [here], 30);
+};
+
+/**
+ * The route from one stop to the next, as a gentle curve. Every leg bends
+ * the same way round, so a trip out and back takes two different lines.
+ */
+export const legPath = (index) => {
+  const [ax, ay] = STOPS[index].point;
+  const [bx, by] = STOPS[index + 1].point;
+  const length = Math.hypot(bx - ax, by - ay);
+  const bend = Math.min(0.25 * length, 45);
+  const cx = (ax + bx) / 2 + (-(by - ay) / length) * bend;
+  const cy = (ay + by) / 2 + ((bx - ax) / length) * bend;
+  return `M${ax} ${ay}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx} ${by}`;
+};
+
+/**
+ * Pins that would sit on top of each other on screen share one bubble. The
+ * `keep` pin (the stop you're on) always stands on its own.
+ */
+export const clusterPins = (pins, toScreen, keep, gap = 40) => {
+  const groups = [];
+  for (const pin of pins) {
+    if (pin === keep) continue;
+    const [sx, sy] = toScreen(pin.point);
+    const near = groups.find((g) => Math.hypot(g.sx - sx, g.sy - sy) < gap);
+    if (near) {
+      near.members.push(pin);
+    } else {
+      groups.push({ sx, sy, members: [pin] });
     }
   }
-  return null;
+  if (keep) {
+    const [sx, sy] = toScreen(keep.point);
+    groups.push({ sx, sy, members: [keep] });
+  }
+  return groups;
 };
+
+export const LABELS = [
+  { id: 'scotland', text: 'SCOTLAND', kind: 'country' },
+  { id: 'england', text: 'ENGLAND', kind: 'country' },
+  { id: 'wales', text: 'WALES', kind: 'country' },
+  { id: 'ireland', text: 'IRELAND', kind: 'country' },
+  { id: 'northSea', text: 'North Sea', kind: 'sea' },
+].map((label) => ({ ...label, point: POINTS[label.id] }));
+
+export const LOCH_NESS = { from: POINTS.nessieS, to: POINTS.nessieN, nessie: POINTS.nessie };

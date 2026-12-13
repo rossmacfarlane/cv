@@ -72,5 +72,5 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 ## Backlog: other creative ideas
 
 - [x] **Terminal-only version** at `/cv/terminal/`: the whole CV as a full-window terminal that starts like an SSH login. It has the same commands, themes, Snake and hidden extras as the Play terminal, and phone-only commands point to Play mode. `exit` logs out to the CV. Plain text too: `curl -s https://rossmacfarlane.github.io/cv/cv.txt` (also `cat cv.txt`). Linked from the classic sidebar. Unlocks 🖥️ Logged in
-- [x] **Explorable map** (December 2026): a Map app in Play mode. Walk a little Scotland-style map (arrows, WASD, tap or D-pad), knock on a building for each job, with sheep, a castle and Nessie in the loch
+- [x] **Explorable map** (December 2026): a Map app in Play mode. A real map of Britain and Ireland with a pin for each stop (uni, each job, home), the route drawn in date order, a card per stop, pins that merge into tap-to-zoom bubbles, and Nessie in Loch Ness
 - [x] **Story** app (choose your own path): the real career from 2009 to now, one decision at a time. The real choice is what actually happened; every other choice leads to a joke alternate-timeline ending (8 of them) that you can rewind from. Endings found are remembered, and `story` opens it from the terminal. Unlocks 📖 Based on a true story and 🌌 Multiverse
