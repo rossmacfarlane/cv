@@ -24,6 +24,7 @@ export const ACHIEVEMENTS = [
   { id: 'flip', icon: '🃏', title: 'Flip side', description: 'Flipped the profile widget', hint: 'Widgets have a back too. Try holding one' },
   { id: 'sos', icon: '🆘', title: 'Stack Overflow', description: 'Called Emergency Stack Overflow', hint: 'In an emergency, press the side button 5 times fast. No side button? Type sos' },
   { id: 'come-back', icon: '👋', title: "Don't go!", description: 'Came back to the tab', hint: 'Keep an eye on the tab title. Wander off and come back' },
+  { id: 'lost', icon: '🧭', title: 'Off the map', description: 'Found the 404 page', hint: "Go somewhere on this site that doesn't exist" },
   { id: 'completionist', icon: '🏆', title: 'Completionist', description: 'Found every other secret', hint: 'Find all the others' },
 ];
 
