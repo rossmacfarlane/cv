@@ -45,8 +45,13 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [x] **Wallpaper picker**: a **Settings** app with 8 wallpapers (including a Highlands one) plus a secret Matrix one unlocked by the Konami code, a "Surprise me" button, and a `wallpaper` terminal command. Remembered between visits; trying 5 unlocks 🖼️ Interior designer
 - [x] Light mode for the Play mode apps (Settings → Appearance: light, dark or auto; also `appearance` in the terminal)
 - [x] Optional sounds and haptics (off by default; Settings or `sound on` / `haptics on` in the terminal)
-- [ ] More hidden easter eggs (e.g. long-press the profile widget)
-- [x] **Achievements**: 18 secrets across both sites, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/18 secrets found" on the classic site
+- [x] **More easter eggs** (December 2026):
+  - Hold an app (or right-click it) for iPhone-style **jiggle mode**, where "Remove" always refuses with a joke. 🫨 Wiggle room
+  - Hold the **profile widget** to flip it and see the CV in numbers. 🃏 Flip side
+  - Working **side buttons** on the desktop phone: lock, screen off, volume (with a volume pill). Five quick presses of the side button (or `sos` in the terminal) call **Emergency Stack Overflow**. 🆘 Stack Overflow
+  - The **tab title** asks you to come back when you switch tabs, on both sites. 👋 Don't go!
+  - A custom **404 page** in terminal style, with a "did you mean…?" guess. 🧭 Off the map
+- [x] **Achievements**: 23 secrets across both sites, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/23 secrets found" on the classic site
 - [x] **Snake in the terminal**: `snake` / `play snake` (or the shortcut button). Arrow keys or WASD on a keyboard; on phones, an on-screen D-pad or swipe on the board. P pauses, Q/Esc quits, and it speeds up as you eat. Best score is remembered, and scoring 10 unlocks the 🐍 Snake charmer achievement
 - [x] **"Do a barrel roll"**: type it anywhere on the classic site (or `do a barrel roll` in the terminal) and the page spins 360°. Unlocks 🌀 Do a barrel roll!
 - [x] **Gravity mode**: type `gravity` on the classic site (or run `gravity` in the Play terminal) and everything on screen falls and can be thrown around; Escape or "Put it back" restores it. Physics (matter-js) loads only when it's used. Unlocks 🍎 Newton was right

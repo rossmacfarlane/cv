@@ -12,6 +12,8 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         play: fileURLToPath(new URL('./play/index.html', import.meta.url)),
+        // GitHub Pages shows 404.html for any address that doesn't exist.
+        notFound: fileURLToPath(new URL('./404.html', import.meta.url)),
       },
     },
   },

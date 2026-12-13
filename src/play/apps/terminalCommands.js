@@ -188,6 +188,8 @@ const commands = {
     achievement: 'pdf',
   }),
 
+  sos: () => ({ lines: ['🆘 Calling Emergency Stack Overflow… (look at the phone)'], action: { sos: true } }),
+
   ls: () => ({ lines: [Object.keys(FILES).join('  ')] }),
 
   cat: (args) => {

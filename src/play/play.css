@@ -115,6 +115,254 @@ a {
   z-index: 30;
 }
 
+/* ---------- Side buttons, volume and Emergency Stack Overflow ---------- */
+
+.phone-btn {
+  position: absolute;
+  z-index: 1;
+  width: 5px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(90deg, #4a4a55, #2a2a33);
+  cursor: pointer;
+  transition: transform 80ms ease, filter 150ms ease;
+}
+
+/* A bigger area to click than the thin button itself. */
+.phone-btn::before {
+  content: '';
+  position: absolute;
+  inset: -4px -10px;
+}
+
+.phone-btn:hover {
+  filter: brightness(1.5);
+}
+
+.phone-btn:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+}
+
+.volume-up,
+.volume-down {
+  left: -6px;
+  height: 62px;
+  border-radius: 3px 0 0 3px;
+}
+
+.volume-up {
+  top: 22%;
+}
+
+.volume-down {
+  top: calc(22% + 76px);
+}
+
+.volume-up:active,
+.volume-down:active {
+  transform: translateX(2px);
+}
+
+.power {
+  right: -6px;
+  top: 27%;
+  height: 96px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(270deg, #4a4a55, #2a2a33);
+}
+
+.power:active {
+  transform: translateX(-2px);
+}
+
+.volume-hud {
+  position: absolute;
+  top: 22%;
+  left: 12px;
+  z-index: 45;
+  width: 34px;
+  height: 140px;
+  overflow: hidden;
+  border-radius: 17px;
+  background: rgba(30, 30, 36, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: volume-hud 1.8s ease forwards;
+  pointer-events: none;
+}
+
+.volume-fill {
+  position: absolute;
+  inset: auto 0 0;
+  background: rgba(255, 255, 255, 0.9);
+  transition: height 150ms ease;
+}
+
+.volume-icon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  text-align: center;
+  font-size: 15px;
+  mix-blend-mode: difference;
+}
+
+@keyframes volume-hud {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  10%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.screen-off {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  border: 0;
+  background: #000;
+  cursor: pointer;
+  animation: fade-in 200ms ease;
+}
+
+.sos {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 90px 28px 40px;
+  background: linear-gradient(180deg, #3b0a0a, #120303);
+  color: #fff;
+  text-align: center;
+  animation: fade-in 200ms ease;
+}
+
+.sos-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sos-badge {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  margin-top: 20px;
+  border-radius: 50%;
+  background: #ff3b30;
+  box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.6);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  animation: sos-pulse 1s ease-out infinite;
+}
+
+.sos-badge.counting {
+  font-size: 56px;
+}
+
+@keyframes sos-pulse {
+  to {
+    box-shadow: 0 0 0 26px rgba(255, 59, 48, 0);
+  }
+}
+
+.sos-status {
+  margin: 0;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.sos-dots::after {
+  content: '';
+  animation: sos-dots 1.2s steps(4) infinite;
+}
+
+@keyframes sos-dots {
+  0% {
+    content: '';
+  }
+  25% {
+    content: '.';
+  }
+  50% {
+    content: '..';
+  }
+  75% {
+    content: '...';
+  }
+}
+
+.sos-answer {
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.45;
+  animation: alert-in 200ms ease;
+}
+
+.sos-answer p {
+  margin: 0;
+}
+
+.sos-question {
+  font-weight: 600;
+}
+
+.sos-accepted {
+  margin: 10px 0 4px !important;
+  color: #30d158;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sos-close {
+  margin-top: auto;
+  padding: 12px 40px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sos-badge,
+  .sos-dots::after {
+    animation: none;
+  }
+
+  .volume-hud {
+    animation-name: volume-hud-fade;
+  }
+}
+
+@keyframes volume-hud-fade {
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .phone-screen {
   position: relative;
   height: 100%;
@@ -260,17 +508,69 @@ a {
 }
 
 .widget {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  perspective: 900px;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* Both faces share one grid cell, so the widget is as tall as the taller one. */
+.widget-face {
+  grid-area: 1 / 1;
   display: flex;
   gap: 14px;
   align-items: center;
-  width: 100%;
   padding: 14px;
-  border: 0;
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  text-align: left;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.widget-back {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  text-align: center;
+  transform: rotateY(180deg);
+}
+
+.widget.flipped .widget-front {
+  transform: rotateY(-180deg);
+}
+
+.widget.flipped .widget-back {
+  transform: rotateY(0deg);
+}
+
+.widget-number {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.widget-number strong {
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .widget-face {
+    transition: none;
+  }
 }
 
 .widget-photo {
@@ -341,6 +641,152 @@ a {
 .app-icon-label {
   font-size: 12px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Jiggle mode (hold an app) ---------- */
+
+.app-icon-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.app-icon {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.jiggling .app-icon-wrap {
+  animation: jiggle 0.28s ease-in-out infinite alternate;
+  animation-delay: var(--jiggle-delay, 0s);
+}
+
+@keyframes jiggle {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
+.jiggling .app-icon:hover .app-icon-tile,
+.jiggling .app-icon:active .app-icon-tile {
+  transform: none;
+}
+
+.app-remove {
+  position: absolute;
+  top: -7px;
+  left: calc(50% - 38px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0 0 2px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(60, 60, 67, 0.85);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.jiggle-done {
+  position: absolute;
+  top: 54px;
+  right: 18px;
+  z-index: 5;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jiggling .app-icon-wrap {
+    animation: none;
+  }
+}
+
+/* iPhone-style alert, used by jiggle mode */
+.phone-alert-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.35);
+  animation: fade-in 150ms ease;
+}
+
+.phone-alert {
+  width: min(270px, 100%);
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(40, 40, 46, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: #fff;
+  text-align: center;
+  animation: alert-in 180ms ease;
+}
+
+.phone-alert-title {
+  margin: 18px 16px 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.phone-alert-body {
+  margin: 0 16px 18px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.phone-alert-buttons {
+  display: flex;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.phone-alert-buttons button {
+  flex: 1;
+  padding: 11px;
+  border: 0;
+  background: none;
+  color: #4a9dff;
+  font-size: 17px;
+}
+
+.phone-alert-buttons button + button {
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.phone-alert-buttons .danger {
+  color: #ff453a;
+  font-weight: 600;
+}
+
+@keyframes alert-in {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .app-badge {
@@ -1816,6 +2262,7 @@ a {
 
   .play-aside,
   .phone-island,
+  .phone-buttons,
   .status-bar {
     display: none;
   }

@@ -104,6 +104,12 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
     if (action?.cheatCode) setTimeout(() => onCheatCode?.(), 900);
     if (action?.barrelRoll) doBarrelRoll();
     if (action?.appearance) setAppearance(action.appearance);
+    if (action?.sos) {
+      // On smaller screens the terminal hides the phone, so close it first.
+      const phoneHidden = window.matchMedia('(max-width: 1099px)').matches;
+      if (phoneHidden) setTimeout(goHome, 500);
+      setTimeout(() => window.dispatchEvent(new CustomEvent('play-sos')), phoneHidden ? 700 : 0);
+    }
     if (action?.feedback) {
       setFeedback(action.feedback);
       feedback('unlock');

@@ -13,7 +13,9 @@ import AchievementToasts from '../components/AchievementToasts';
 import { addProgress, checkNightOwl, unlock } from '../utils/achievements';
 import { useWallpaper } from './wallpapers';
 import { useAppearance } from './appearance';
-import { feedback } from './feedback';
+import { feedback, loadFeedback, setFeedback } from './feedback';
+import { SideButtons, VolumeHud } from './SideButtons';
+import SosOverlay from './SosOverlay';
 import { track } from '../utils/analytics';
 
 const CLASSIC_URL = import.meta.env.BASE_URL;
@@ -32,6 +34,10 @@ const PlayApp = () => {
   const [appId, setAppId] = useState(appFromHash);
   const [locked, setLocked] = useState(() => !appFromHash());
   const [unread, setUnread] = useState(true);
+  const [screenOff, setScreenOff] = useState(false);
+  const [sos, setSos] = useState(false);
+  const [volumeShownAt, setVolumeShownAt] = useState(null);
+  const powerPresses = useRef([]);
   const pushedHash = useRef(false);
   const deskRef = useRef(null);
 
@@ -89,6 +95,38 @@ const PlayApp = () => {
   const onScreenClick = (e) => {
     if (e.target.closest('button, a')) feedback('tap');
   };
+
+  // The side button locks the phone, and turns the screen off once locked.
+  // Five quick presses call Emergency Stack Overflow, like Emergency SOS.
+  const pressPower = () => {
+    const now = performance.now();
+    powerPresses.current = [...powerPresses.current.filter((t) => now - t < 3000), now];
+    if (powerPresses.current.length >= 5) {
+      powerPresses.current = [];
+      setScreenOff(false);
+      setSos(true);
+      return;
+    }
+    feedback('lock');
+    if (locked) setScreenOff((off) => !off);
+    else setLocked(true);
+  };
+
+  // Turning the volume up also turns sounds on.
+  const pressVolume = (step) => {
+    const { volume, sounds } = loadFeedback();
+    setFeedback(step > 0 && !sounds ? { volume: Math.max(1, volume + step), sounds: true } : { volume: volume + step });
+    feedback('tap');
+    setVolumeShownAt(Date.now());
+  };
+
+  // `sos` in the terminal.
+  useEffect(() => {
+    const onSos = () => setSos(true);
+    window.addEventListener('play-sos', onSos);
+    return () => window.removeEventListener('play-sos', onSos);
+  }, []);
+  const closeSos = useCallback(() => setSos(false), []);
 
   // Every app opened counts towards "Tourist".
   useEffect(() => {
@@ -151,6 +189,7 @@ const PlayApp = () => {
         )}
 
         <div className="phone">
+          <SideButtons onPower={pressPower} onVolume={pressVolume} />
           <div className="phone-island" aria-hidden="true" />
           <div
             className={`phone-screen ${app && !onLaptop ? 'app-open' : ''}`}
@@ -161,7 +200,13 @@ const PlayApp = () => {
             <StatusBar now={now} />
 
             {locked ? (
-              <LockScreen now={now} onUnlock={() => setLocked(false)} />
+              <LockScreen
+                now={now}
+                onUnlock={() => {
+                  setScreenOff(false);
+                  setLocked(false);
+                }}
+              />
             ) : (
               <HomeScreen
                 apps={APPS}
@@ -191,6 +236,12 @@ const PlayApp = () => {
 
             {app && (
               <button type="button" className="home-indicator" onClick={goHome} aria-label="Go to home screen" />
+            )}
+
+            {volumeShownAt && <VolumeHud key={volumeShownAt} />}
+            {sos && <SosOverlay onClose={closeSos} />}
+            {screenOff && (
+              <button type="button" className="screen-off" onClick={() => setScreenOff(false)} aria-label="Wake the phone" />
             )}
           </div>
         </div>
