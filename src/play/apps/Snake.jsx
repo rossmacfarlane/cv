@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { COLS, OPPOSITE, ROWS, loadBest, newGame, saveBest, speedFor, step } from './snakeLogic';
 import { unlock } from '../../utils/achievements';
+import { feedback } from '../feedback';
 
 const KEY_DIRS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
@@ -48,8 +49,11 @@ const Snake = ({ onExit }) => {
   useEffect(() => {
     if (status !== 'playing') return undefined;
     const id = setInterval(() => {
-      const next = step(gameRef.current, turns.current.shift());
+      const prev = gameRef.current;
+      const next = step(prev, turns.current.shift());
       gameRef.current = next;
+      if (next.over) feedback('crash');
+      else if (next.score > prev.score) feedback('eat');
       setGame(next);
       if (next.score >= CHARMER_SCORE) unlock('snake');
       if (next.over) {
