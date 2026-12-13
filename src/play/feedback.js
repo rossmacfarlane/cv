@@ -6,7 +6,10 @@ import { useEffect, useState } from 'react';
 
 const KEY = 'play-feedback';
 const EVENT = 'play-feedback-change';
-const DEFAULTS = { sounds: false, haptics: false };
+export const MAX_VOLUME = 10;
+const DEFAULTS = { sounds: false, haptics: false, volume: 6 };
+const clampVolume = (v) => (Number.isFinite(v) ? Math.min(MAX_VOLUME, Math.max(0, Math.round(v))) : DEFAULTS.volume);
+const gainFor = (volume) => 0.3 * (volume / MAX_VOLUME);
 
 /** Websites can only vibrate on some phones (Android, not iPhone). */
 export const canVibrate = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
@@ -14,7 +17,7 @@ export const canVibrate = () => typeof navigator !== 'undefined' && typeof navig
 const load = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    return { sounds: saved?.sounds === true, haptics: saved?.haptics === true };
+    return { sounds: saved?.sounds === true, haptics: saved?.haptics === true, volume: clampVolume(saved?.volume) };
   } catch {
     return { ...DEFAULTS };
   }
@@ -26,7 +29,8 @@ export const loadFeedback = () => settings;
 
 /** setFeedback({ sounds: true }) */
 export const setFeedback = (patch) => {
-  settings = { ...settings, ...patch };
+  settings = { ...settings, ...patch, volume: clampVolume(patch.volume ?? settings.volume) };
+  if (master) master.gain.value = gainFor(settings.volume);
   try {
     localStorage.setItem(KEY, JSON.stringify(settings));
   } catch {
@@ -56,7 +60,7 @@ const context = () => {
     if (!Ctx) return null;
     audio = new Ctx();
     master = audio.createGain();
-    master.gain.value = 0.18;
+    master.gain.value = gainFor(settings.volume);
     master.connect(audio.destination);
   }
   if (audio.state === 'suspended') audio.resume().catch(() => {});
@@ -127,6 +131,11 @@ const SOUNDS = {
       [523, 659, 784, 1047].forEach((f, i) =>
         tone(c, { from: f, start: i * 0.09, length: i === 3 ? 0.4 : 0.12, type: 'triangle', volume: 0.6 }),
       ),
+  },
+  lock: { haptic: 12, play: (c) => tone(c, { from: 320, to: 180, length: 0.06, type: 'square', volume: 0.25 }) },
+  alarm: {
+    haptic: [200, 100, 200, 100, 200],
+    play: (c) => [0, 0.25, 0.5].forEach((start) => tone(c, { from: 960, start, length: 0.18, type: 'square', volume: 0.25 })),
   },
   eat: { haptic: 15, play: (c) => tone(c, { from: 660, to: 990, length: 0.06, type: 'square', volume: 0.25 }) },
   crash: {
