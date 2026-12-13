@@ -278,6 +278,11 @@ const commands = {
 
   rm: () => ({ lines: [{ text: 'Nice try. 🙃', tone: 'error' }] }),
 
+  gravity: () => ({
+    lines: ['🍎 Switching gravity on for the classic CV…'],
+    action: { visitClassic: 'gravity' },
+  }),
+
   // "do a barrel roll" and "barrel roll"
   do: (args) =>
     args.join(' ').toLowerCase() === 'a barrel roll'

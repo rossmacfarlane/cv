@@ -888,6 +888,76 @@ html.barrel-roll .layout {
   }
 }
 
+/* Gravity mode */
+html.gravity,
+html.gravity body {
+  overflow: hidden;
+}
+
+html.gravity .layout {
+  visibility: hidden;
+}
+
+/* The top bar's blur would otherwise pin falling pieces inside it */
+html.gravity .topbar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.gravity-piece {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 60;
+  margin: 0 !important;
+  visibility: visible;
+  transition: none !important;
+  will-change: transform;
+  user-select: none;
+}
+
+.gravity-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  cursor: grab;
+  touch-action: none;
+}
+
+.gravity-stage:active {
+  cursor: grabbing;
+}
+
+.gravity-bar {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 16px;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+  font-size: var(--font-size-sm);
+  visibility: visible;
+}
+
+.gravity-bar button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
 /* ---------- Print / PDF ---------- */
 
 @media print {

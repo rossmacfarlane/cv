@@ -16,6 +16,7 @@ export const ACHIEVEMENTS = [
   { id: 'pdf', icon: '🖨️', title: 'Old school', description: 'Printed the classic CV', hint: 'Some people still like paper' },
   { id: 'night-owl', icon: '🦉', title: 'Night owl', description: 'Visited between midnight and 5am', hint: 'Come back late at night' },
   { id: 'barrel-roll', icon: '🌀', title: 'Do a barrel roll!', description: 'Spun the page', hint: 'Type what a famous fox pilot would say' },
+  { id: 'gravity', icon: '🍎', title: 'Newton was right', description: 'Turned on gravity mode', hint: 'What goes up must come down. Try typing it' },
   { id: 'decorator', icon: '🖼️', title: 'Interior designer', description: 'Tried 5 wallpapers', hint: 'Make the phone your own' },
   { id: 'snake', icon: '🐍', title: 'Snake charmer', description: 'Scored 10 in Snake', hint: 'Some terminals hide a game' },
   { id: 'completionist', icon: '🏆', title: 'Completionist', description: 'Found every other secret', hint: 'Find all the others' },

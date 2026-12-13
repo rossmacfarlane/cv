@@ -97,6 +97,11 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
     if (action?.exit) setTimeout(goHome, 400);
     if (action?.cheatCode) setTimeout(() => onCheatCode?.(), 900);
     if (action?.barrelRoll) doBarrelRoll();
+    if (action?.visitClassic) {
+      setTimeout(() => {
+        window.location.href = `${import.meta.env.BASE_URL}?${action.visitClassic}`;
+      }, 900);
+    }
     if (action?.game) {
       // Move focus off the text box so key presses go to the game.
       inputRef.current?.blur();
