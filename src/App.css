@@ -614,6 +614,24 @@
   margin-top: 0;
 }
 
+.footer .footer-note {
+  flex-basis: 100%;
+  order: 3;
+  font-size: 12px;
+}
+
+/* Links that read differently on paper: "LinkedIn" on screen,
+   "linkedin.com/in/…" in the PDF. */
+.print-label,
+.print-only {
+  display: none;
+}
+
+a.icon-button,
+a.text-button {
+  text-decoration: none;
+}
+
 /* ---------- Smaller screens ---------- */
 
 @media (max-width: 1023px) {
@@ -1224,13 +1242,20 @@ html.eight-bit body::after {
     padding: 10px 14px;
   }
 
-  .profile-links a[href^='http']::after,
-  .project-links a::after,
-  .contact-links a::after {
-    content: ' (' attr(href) ')';
-    color: var(--text-3);
-    font-weight: 400;
-    font-size: 8pt;
+  .achievement-toasts {
+    display: none !important;
+  }
+
+  .screen-label {
+    display: none;
+  }
+
+  .print-label {
+    display: inline;
+  }
+
+  .print-only {
+    display: block;
   }
 
   .profile-links .icon,

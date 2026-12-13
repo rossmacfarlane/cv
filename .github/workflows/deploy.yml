@@ -37,6 +37,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Install Chromium (for the PDF)
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Make the PDF of the CV
+        run: npm run pdf
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

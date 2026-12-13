@@ -14,6 +14,7 @@ import { addProgress, checkNightOwl, unlock } from '../utils/achievements';
 import { useWallpaper } from './wallpapers';
 import { useAppearance } from './appearance';
 import { feedback } from './feedback';
+import { track } from '../utils/analytics';
 
 const CLASSIC_URL = import.meta.env.BASE_URL;
 
@@ -91,7 +92,9 @@ const PlayApp = () => {
 
   // Every app opened counts towards "Tourist".
   useEffect(() => {
-    if (appId && !locked) addProgress('tourist', appId, APPS.length);
+    if (!appId || locked) return;
+    addProgress('tourist', appId, APPS.length);
+    track(`app-${appId}`, `Opened ${findApp(appId)?.name ?? appId}`);
   }, [appId, locked]);
 
   // Tidy `?konami` out of the address bar, so a refresh doesn't replay it.
