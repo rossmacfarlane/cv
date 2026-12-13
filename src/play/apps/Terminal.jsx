@@ -7,7 +7,7 @@ import { feedback, setFeedback } from '../feedback';
 import { doBarrelRoll } from '../../utils/barrelRoll';
 import { addProgress, unlock } from '../../utils/achievements';
 import { cvData } from '../../data/cvData';
-import { COMMAND_NAMES, completeCommand, runCommand } from './terminalCommands';
+import { COMMAND_NAMES, LOGO, completeCommand, runCommand } from './terminalCommands';
 import { track } from '../../utils/analytics';
 import { THEMES, findTheme, loadTheme, saveTheme, themeStyle } from './terminalThemes';
 
@@ -44,14 +44,45 @@ const Line = ({ line }) => {
   return <div className={className}>{text || ' '}</div>;
 };
 
+// The terminal-only page starts like a fresh SSH login.
+const firstYear = Math.min(...cvData.experience.map((job) => Number(job.startDate.slice(0, 4))));
+const currentJob = cvData.experience.find((job) => job.endDate === 'Present');
+const lastLogin = new Date(Date.now() - 1000 * 60 * 60 * 26).toLocaleString('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+const LOGIN = [
+  { text: `Last login: ${lastLogin} from linkedin.com`, tone: 'muted' },
+  '',
+  ...LOGO.map((text) => ({ text, tone: 'accent' })),
+  '',
+  { text: `${cvData.about.name} — ${cvData.about.title}${currentJob ? ` @ ${currentJob.company}` : ''}`, tone: 'accent' },
+  `📍 ${cvData.about.location} · writing code since ${firstYear}`,
+  '',
+  "Type 'help' for commands, or start with 'about', 'experience' or 'contact'.",
+  { text: "Everything at once: 'cat cv.txt', or from your own terminal:", tone: 'muted' },
+  { text: '  curl -s https://rossmacfarlane.github.io/cv/cv.txt', tone: 'muted' },
+  '',
+];
+
 const SECRET_WELCOME = [
   { text: 'Wake up, Neo… 🐇', tone: 'accent' },
   { text: 'Cheat code accepted. Matrix theme unlocked.', tone: 'muted' },
   '',
 ];
 
-const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
-  const [output, setOutput] = useState(secret ? [...SECRET_WELCOME, ...WELCOME] : WELCOME);
+const CLASSIC_URL = import.meta.env.BASE_URL;
+
+/**
+ * The terminal. In Play mode it's an app on the phone (or the laptop).
+ * `standalone` is the terminal-only page, with no phone to go back to.
+ */
+const Terminal = ({ openApp, goHome, secret = false, onCheatCode, standalone = false }) => {
+  const welcome = standalone ? LOGIN : WELCOME;
+  const [output, setOutput] = useState(secret ? [...SECRET_WELCOME, ...welcome] : welcome);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(null);
@@ -77,7 +108,7 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
   const run = (command) => {
     const trimmed = command.trim();
     const nextHistory = trimmed ? [...history, trimmed] : history;
-    const { lines, action, achievement } = runCommand(trimmed, { history: nextHistory, theme });
+    const { lines, action, achievement } = runCommand(trimmed, { history: nextHistory, theme, standalone });
     if (trimmed) unlock('hacker');
     // Only the command's name is counted, and only if it's a real command.
     const name = trimmed.split(/\s+/)[0].toLowerCase().replace(/^\//, '');
@@ -113,6 +144,12 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
     if (action?.feedback) {
       setFeedback(action.feedback);
       feedback('unlock');
+    }
+    if (action?.logout) {
+      inputRef.current?.blur();
+      setTimeout(() => {
+        window.location.href = CLASSIC_URL;
+      }, 1200);
     }
     if (action?.visitClassic) {
       setTimeout(() => {
@@ -166,11 +203,16 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
     <div className="term-window" style={themeStyle(theme)}>
       <div className="term-titlebar">
         <span className="term-lights">
-          <button type="button" className="term-light red" onClick={goHome} aria-label="Close terminal" />
+          <button
+            type="button"
+            className="term-light red"
+            onClick={standalone ? () => run('exit') : goHome}
+            aria-label={standalone ? 'Log out' : 'Close terminal'}
+          />
           <span className="term-light yellow" aria-hidden="true" />
           <span className="term-light green" aria-hidden="true" />
         </span>
-        <span className="term-title">{user}@cv — zsh</span>
+        <span className="term-title">{user}@cv — {standalone ? 'ssh' : 'zsh'}</span>
         <select
           className="term-theme-select"
           value={theme}
@@ -182,9 +224,15 @@ const Terminal = ({ openApp, goHome, secret = false, onCheatCode }) => {
           ))}
           {hiddenTheme && <option value={theme}>{findTheme(theme).name}</option>}
         </select>
-        <button type="button" className="term-phone-button" onClick={goHome}>
-          📱 Phone
-        </button>
+        {standalone ? (
+          <a className="term-phone-button" href={CLASSIC_URL}>
+            📄 CV
+          </a>
+        ) : (
+          <button type="button" className="term-phone-button" onClick={goHome}>
+            📱 Phone
+          </button>
+        )}
       </div>
 
       <div className={`term-body ${secret ? 'intro' : ''}`}>

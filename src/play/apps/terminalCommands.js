@@ -6,6 +6,7 @@ import { WALLPAPERS, loadWallpaper } from '../wallpapers';
 import { APPEARANCES, loadAppearance } from '../appearance';
 import { canVibrate, loadFeedback } from '../feedback';
 import { PDF_FILE, PDF_URL } from '../../utils/cvPdf';
+import { cvTextLines } from '../../utils/cvText';
 
 // Each command returns { lines, action, achievement }.
 // A line is a string, or { text, tone } (tone: 'accent' | 'muted' | 'error' | 'bullet' | 'help'),
@@ -19,7 +20,7 @@ const currentJob = experience.find((job) => job.endDate === 'Present') ?? experi
 const year = (date) => (date === 'Present' ? 'now' : date.slice(0, 4));
 const pad = (text, width) => text.padEnd(width, ' ');
 
-const LOGO = [
+export const LOGO = [
   '   ____  __  ___',
   '  / __ \\/  |/  /',
   ' / /_/ / /|_/ / ',
@@ -57,6 +58,7 @@ const FILES = {
   'about.txt': () => commands.about(),
   'contact.txt': () => commands.contact(),
   'skills.json': () => ({ lines: JSON.stringify(skills, null, 2).split('\n') }),
+  'cv.txt': () => ({ lines: cvTextLines(cvData, 72) }),
   [PDF_FILE]: () => commands.pdf(),
   'experience/': null,
   'projects/': null,
@@ -83,11 +85,50 @@ const toggleFeedback = (key, name, icon, args) => {
   return { lines, action: { feedback: { [key]: arg === 'on' } } };
 };
 
+// The terminal-only page (/cv/terminal/) has no phone, so phone commands are
+// left out of help there, and `open` prints the matching section instead.
+const PHONE_ONLY = ['open <app>', 'wallpaper', 'appearance', 'sound on', 'haptics on'];
+const STANDALONE_HELP = [
+  ...HELP.filter(([name]) => !PHONE_ONLY.includes(name)).map(([name, desc]) =>
+    name === 'exit' ? ['exit', 'log out, back to the CV'] : [name, desc],
+  ),
+];
+const OPEN_INSTEAD = {
+  messages: 'about',
+  career: 'experience',
+  skills: 'skills',
+  projects: 'projects',
+  school: 'education',
+  mail: 'contact',
+  trophies: 'achievements',
+};
+const PLAY_URL = `${import.meta.env.BASE_URL}play/`;
+const phoneOnly = (name) => ({
+  lines: [
+    { text: `${name}: there's no phone here. That one lives in Play mode:`, tone: 'muted' },
+    { text: '  Open Play mode ↗', href: PLAY_URL },
+  ],
+});
+
+/** Adjust a command's result for the terminal-only page. */
+const forStandalone = (name, result) => {
+  const action = result.action ?? {};
+  if (action.open) {
+    const instead = OPEN_INSTEAD[action.open];
+    if (!instead) return phoneOnly(`open ${action.open}`);
+    const kept = result.lines.filter((l) => !(typeof l === 'string' && l.startsWith('Opening ')));
+    return { ...result, lines: [...kept, ...commands[instead]().lines], action: undefined };
+  }
+  if (action.wallpaper || action.appearance || action.sos || action.feedback) return phoneOnly(name);
+  if (action.exit) return { lines: ['logout', { text: 'Connection to cv closed.', tone: 'muted' }], action: { logout: true } };
+  return result;
+};
+
 const commands = {
-  help: () => ({
+  help: (args, { standalone } = {}) => ({
     lines: [
       'Available commands:',
-      ...HELP.map(([name, desc]) => ({ text: `  ${pad(name, 14)} ${desc}`, tone: 'help' })),
+      ...(standalone ? STANDALONE_HELP : HELP).map(([name, desc]) => ({ text: `  ${pad(name, 14)} ${desc}`, tone: 'help' })),
       '',
       { text: 'There are a few hidden ones too 👀', tone: 'accent' },
     ],
@@ -322,13 +363,14 @@ const commands = {
   clear: () => ({ lines: [], action: { clear: true } }),
 
   exit: () => ({ lines: ['Bye 👋'], action: { exit: true } }),
+  logout: () => commands.exit(),
 
   // ----- Hidden commands -----
 
   sudo: (args) =>
     args.join(' ').toLowerCase().includes('hire')
       ? {
-          lines: [{ text: 'Permission granted ✅ Opening Mail…', tone: 'accent' }],
+          lines: [{ text: 'Permission granted ✅', tone: 'accent' }, 'Opening Mail…'],
           action: { open: 'mail' },
           achievement: 'hire',
         }
@@ -418,7 +460,10 @@ export const runCommand = (input, context = {}) => {
     return { lines: (context.history ?? []).map((cmd, i) => ({ text: `${String(i + 1).padStart(3)}  ${cmd}`, tone: 'muted' })) };
   }
   const command = commands[name] ?? (name === 'sounds' ? commands.sound : undefined);
-  if (command) return command(args, context);
+  if (command) {
+    const result = command(args, context);
+    return context.standalone ? forStandalone(name, result) : result;
+  }
   const suggestion = suggestFor(name);
   return {
     lines: [

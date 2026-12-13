@@ -22,6 +22,7 @@ const TAPS_NEEDED = 7;
 const TAP_GAP_MS = 1500;
 
 const PLAY_URL = `${import.meta.env.BASE_URL}play/`;
+const TERMINAL_URL = `${import.meta.env.BASE_URL}terminal/`;
 const SITE_URL = 'https://rossmacfarlane.github.io/cv/';
 
 // The PDF is made when the site is built, so in development fall back to printing.
@@ -182,6 +183,9 @@ const Header = ({ onSecret }) => {
           <a className="text-button" href={PDF_URL} download={PDF_FILE} onClick={onPdfClick}>
             <Icon name="download" /> Download PDF
           </a>
+          <a className="text-button" href={TERMINAL_URL}>
+            <Icon name="terminal" /> Terminal version
+          </a>
         </nav>
       </header>
 
@@ -246,6 +250,9 @@ const Header = ({ onSecret }) => {
             title="Download PDF"
           >
             <Icon name="download" />
+          </a>
+          <a className="icon-button" href={TERMINAL_URL} aria-label="Terminal version of this CV" title="Terminal version">
+            <Icon name="terminal" />
           </a>
           {themeButton}
         </div>

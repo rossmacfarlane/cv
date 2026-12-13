@@ -17,6 +17,7 @@ const PATHS = {
       <circle cx="12" cy="10" r="2.5" />
     </>
   ),
+  terminal: <path d="M4 17l6-5-6-5M12 19h8" />,
   sparkles: <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 3v4M21 5h-4" />,
   sun: (
     <>

@@ -8,4 +8,8 @@
     <loc>https://rossmacfarlane.github.io/cv/play/</loc>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://rossmacfarlane.github.io/cv/terminal/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>
