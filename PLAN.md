@@ -46,11 +46,11 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [ ] Light mode for the Play mode apps (could live in Settings)
 - [ ] Optional sounds and haptics (off by default)
 - [ ] More hidden easter eggs (e.g. long-press the profile widget)
-- [x] **Achievements**: 17 secrets across both sites, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/17 secrets found" on the classic site
+- [x] **Achievements**: 18 secrets across both sites, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/18 secrets found" on the classic site
 - [x] **Snake in the terminal**: `snake` / `play snake` (or the shortcut button). Arrow keys or WASD on a keyboard; on phones, an on-screen D-pad or swipe on the board. P pauses, Q/Esc quits, and it speeds up as you eat. Best score is remembered, and scoring 10 unlocks the 🐍 Snake charmer achievement
 - [x] **"Do a barrel roll"**: type it anywhere on the classic site (or `do a barrel roll` in the terminal) and the page spins 360°. Unlocks 🌀 Do a barrel roll!
 - [x] **Gravity mode**: type `gravity` on the classic site (or run `gravity` in the Play terminal) and everything on screen falls and can be thrown around; Escape or "Put it back" restores it. Physics (matter-js) loads only when it's used. Unlocks 🍎 Newton was right
-- [ ] **8-bit mode**: the classic site turns into a retro pixel-art version
+- [x] **8-bit mode**: type `8bit` (or `insert coin`) on the classic site, or run `8bit` in the Play terminal: pixel font, retro palette, chunky borders, scanlines, and the photo and logos redrawn as pixels. Escape or EXIT turns it off. Unlocks 👾 Insert coin
 - [ ] A **Photos** app (life outside work, if you want to share any)
 - [ ] A **Music** app ("what I'm listening to while coding")
 

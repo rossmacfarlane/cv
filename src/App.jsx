@@ -11,6 +11,8 @@ import { useKonami } from './utils/useKonami';
 import { useTypedPhrase } from './utils/useTypedPhrase';
 import { doBarrelRoll } from './utils/barrelRoll';
 import GravityBar from './components/GravityBar';
+import EightBitBar from './components/EightBitBar';
+import { startEightBit } from './utils/eightBit';
 import AchievementToasts from './components/AchievementToasts';
 import { checkNightOwl, unlock } from './utils/achievements';
 import './App.css';
@@ -48,25 +50,49 @@ function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [gravity, toggleGravity]);
 
+  // 8-bit mode. `stopEightBit` holds the function that switches it off.
+  const [eightBit, setEightBit] = useState(false);
+  const stopEightBit = useRef(null);
+  const toggleEightBit = useCallback(() => {
+    if (stopEightBit.current) {
+      stopEightBit.current();
+      stopEightBit.current = null;
+      setEightBit(false);
+      return;
+    }
+    unlock('retro');
+    stopEightBit.current = startEightBit();
+    setEightBit(true);
+  }, []);
+
+  useEffect(() => {
+    if (!eightBit) return undefined;
+    const onKey = (e) => e.key === 'Escape' && toggleEightBit();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [eightBit, toggleEightBit]);
+
   // Hidden extras: type a phrase anywhere on the page.
   const onPhrase = useCallback(
     (phrase) => {
       if (phrase === 'gravity') toggleGravity();
+      else if (phrase === '8bit' || phrase === 'insert coin') toggleEightBit();
       else doBarrelRoll();
     },
-    [toggleGravity],
+    [toggleGravity, toggleEightBit],
   );
-  useTypedPhrase(['do a barrel roll', 'barrel roll', 'gravity'], onPhrase);
+  useTypedPhrase(['do a barrel roll', 'barrel roll', 'gravity', '8bit', 'insert coin'], onPhrase);
 
-  // The Play mode terminal can send people here to try one: /cv/?gravity
+  // The Play mode terminal can send people here to try one: /cv/?gravity or /cv/?8bit
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (!params.has('gravity')) return undefined;
+    const start = params.has('gravity') ? toggleGravity : params.has('8bit') ? toggleEightBit : null;
+    if (!start) return undefined;
     window.history.replaceState(null, '', window.location.pathname + window.location.hash);
-    // Give the page a moment to settle (fonts, images) before it falls.
-    const id = setTimeout(toggleGravity, 900);
+    // Give the page a moment to settle (fonts, images) first.
+    const id = setTimeout(start, 900);
     return () => clearTimeout(id);
-  }, [toggleGravity]);
+  }, [toggleGravity, toggleEightBit]);
 
   useEffect(() => {
     checkNightOwl();
@@ -91,6 +117,7 @@ function App() {
       <AchievementToasts />
       {cheatCode && <KonamiOverlay />}
       {gravity && <GravityBar onExit={toggleGravity} />}
+      {eightBit && <EightBitBar onExit={toggleEightBit} />}
     </div>
   );
 }

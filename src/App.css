@@ -958,6 +958,169 @@ html.gravity .topbar {
   font-weight: 600;
 }
 
+/* 8-bit mode: a pixel font and a retro palette */
+:root.eight-bit,
+:root.eight-bit[data-theme] {
+  color-scheme: dark;
+  --bg: #1d2b53;
+  --surface: #0b1230;
+  --surface-2: #29366f;
+  --text: #fff1e8;
+  --text-2: #c2c3c7;
+  --text-3: #83769c;
+  --border: #fff1e8;
+  --accent: #ffec27;
+  --accent-strong: #ffa300;
+  --accent-soft: #7e2553;
+  --logo-bg: #fff1e8;
+  --shadow-card: none;
+  --font-family: 'Press Start 2P', ui-monospace, monospace;
+  --font-mono: 'Press Start 2P', ui-monospace, monospace;
+}
+
+html.eight-bit body {
+  font-size: 11px;
+  line-height: 2;
+}
+
+html.eight-bit *,
+html.eight-bit *::before,
+html.eight-bit *::after {
+  border-radius: 0 !important;
+  letter-spacing: 0 !important;
+  transition: none !important;
+}
+
+html.eight-bit img {
+  image-rendering: pixelated;
+}
+
+/* Chunky borders with notched corners */
+html.eight-bit :is(.project, .stats, .chip, .org-logo, .brand, .icon-button, .play-link, .avatar) {
+  border: 0;
+  box-shadow:
+    0 -4px 0 0 var(--border),
+    0 4px 0 0 var(--border),
+    -4px 0 0 0 var(--border),
+    4px 0 0 0 var(--border);
+}
+
+html.eight-bit .stats {
+  gap: 4px;
+  background: var(--border);
+}
+
+html.eight-bit .stats dd {
+  color: var(--accent);
+  font-size: 16px;
+}
+
+html.eight-bit .name {
+  font-size: clamp(18px, 2.2vw, 24px);
+  line-height: 1.4;
+  color: var(--accent);
+  text-shadow: 3px 3px 0 #ff004d;
+}
+
+html.eight-bit .headline,
+html.eight-bit .lead,
+html.eight-bit .job-title,
+html.eight-bit .contact-email {
+  font-size: 12px;
+  line-height: 2;
+}
+
+html.eight-bit .section-title::before {
+  content: '▶';
+  color: #ff004d;
+}
+
+html.eight-bit .section-title::after {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--text-3) 0 8px, transparent 8px 16px);
+}
+
+html.eight-bit .bullets li::before {
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  background: #00e436;
+}
+
+html.eight-bit .role::before {
+  background: var(--bg);
+}
+
+html.eight-bit .tech span,
+html.eight-bit .chip {
+  font-size: 9px;
+}
+
+html.eight-bit .chip {
+  margin: 4px;
+  background: var(--accent-soft);
+}
+
+html.eight-bit .roles {
+  border-left: 4px dashed var(--text-3);
+}
+
+/* Scanlines */
+html.eight-bit body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.18) 2px 4px);
+}
+
+.eight-bit-bar {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  padding: 8px 8px 8px 14px;
+  transform: translateX(-50%);
+  background: #000;
+  color: #fff1e8;
+  font-size: 10px;
+  box-shadow:
+    0 -4px 0 0 #fff1e8,
+    0 4px 0 0 #fff1e8,
+    -4px 0 0 0 #fff1e8,
+    4px 0 0 0 #fff1e8;
+}
+
+.eight-bit-bar button {
+  padding: 6px 10px;
+  border: 0;
+  background: #ff004d;
+  color: #fff1e8;
+  font: inherit;
+}
+
+.eight-bit-blink {
+  color: #ffec27;
+  animation: eight-bit-blink 1s steps(1) infinite;
+}
+
+@keyframes eight-bit-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eight-bit-blink {
+    animation: none;
+  }
+}
+
 /* ---------- Print / PDF ---------- */
 
 @media print {

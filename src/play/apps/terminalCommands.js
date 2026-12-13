@@ -283,6 +283,11 @@ const commands = {
     action: { visitClassic: 'gravity' },
   }),
 
+  '8bit': () => ({
+    lines: ['👾 Insert coin… switching the classic CV to 8-bit'],
+    action: { visitClassic: '8bit' },
+  }),
+
   // "do a barrel roll" and "barrel roll"
   do: (args) =>
     args.join(' ').toLowerCase() === 'a barrel roll'
