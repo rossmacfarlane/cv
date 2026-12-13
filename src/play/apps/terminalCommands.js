@@ -278,6 +278,27 @@ const commands = {
 
   rm: () => ({ lines: [{ text: 'Nice try. 🙃', tone: 'error' }] }),
 
+  gravity: () => ({
+    lines: ['🍎 Switching gravity on for the classic CV…'],
+    action: { visitClassic: 'gravity' },
+  }),
+
+  '8bit': () => ({
+    lines: ['👾 Insert coin… switching the classic CV to 8-bit'],
+    action: { visitClassic: '8bit' },
+  }),
+
+  // "do a barrel roll" and "barrel roll"
+  do: (args) =>
+    args.join(' ').toLowerCase() === 'a barrel roll'
+      ? commands.barrel(['roll'])
+      : { lines: [{ text: "do: do what? Try 'help'.", tone: 'error' }] },
+
+  barrel: (args) =>
+    args[0]?.toLowerCase() === 'roll'
+      ? { lines: ['🌀 Wheeee!'], action: { barrelRoll: true } }
+      : { lines: [{ text: 'barrel: of laughs? 🛢️', tone: 'error' }] },
+
   coffee: () => ({ lines: ['☕ Brewing… done. Productivity +10%.'], achievement: 'coffee' }),
 
   hello: () => ({ lines: ["Hi there 👋 Type 'help' to see what I can do."] }),
