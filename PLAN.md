@@ -56,7 +56,7 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [x] **"Do a barrel roll"**: type it anywhere on the classic site (or `do a barrel roll` in the terminal) and the page spins 360°. Unlocks 🌀 Do a barrel roll!
 - [x] **Gravity mode**: type `gravity` on the classic site (or run `gravity` in the Play terminal) and everything on screen falls and can be thrown around; Escape or "Put it back" restores it. Physics (matter-js) loads only when it's used. Unlocks 🍎 Newton was right
 - [x] **8-bit mode**: type `8bit` (or `insert coin`) on the classic site, or run `8bit` in the Play terminal: pixel font, retro palette, chunky borders, scanlines, and the photo and logos redrawn as pixels. Escape or EXIT turns it off. Unlocks 👾 Insert coin
-- [ ] A **Photos** app (life outside work, if you want to share any)
+- [x] **Photos** app (December 2026): a library grid, albums and favourites, and a full-screen viewer with swipe and arrow keys. Only the profile photo for now; drop images into `src/play/photos` (see the README there) and they appear automatically
 - [ ] A **Music** app ("what I'm listening to while coding")
 
 ## Phase 4: Classic site polish
