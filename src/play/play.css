@@ -1576,27 +1576,37 @@ a {
 
 .term-lights {
   display: flex;
-  gap: 8px;
+  margin-left: -6px;
 }
 
+/* A 24px tap target with the 12px dot drawn in the middle. */
 .term-light {
-  width: 12px;
-  height: 12px;
+  position: relative;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
+  background: none;
+}
+
+.term-light::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
   border-radius: 50%;
+  background: var(--light);
 }
 
 .term-light.red {
-  background: #ff5f57;
+  --light: #ff5f57;
 }
 
 .term-light.yellow {
-  background: #febc2e;
+  --light: #febc2e;
 }
 
 .term-light.green {
-  background: #28c840;
+  --light: #28c840;
 }
 
 .term-title {
@@ -1610,6 +1620,9 @@ a {
 
 .term-theme-select,
 .term-phone-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   padding: 3px 8px;
   border: 1px solid color-mix(in srgb, var(--term-bg), var(--term-fg) 22%);
   border-radius: 6px;
@@ -3595,5 +3608,19 @@ html.barrel-roll .desk {
 
   .music-eq {
     animation: none;
+  }
+}
+
+.app-loading {
+  margin: 40px 0 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  animation: app-loading-in 0.2s 0.3s both; /* only shows if loading is slow */
+}
+
+@keyframes app-loading-in {
+  from {
+    opacity: 0;
   }
 }

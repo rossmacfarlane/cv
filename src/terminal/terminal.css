@@ -43,3 +43,8 @@ html.barrel-roll .terminal-page {
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* Achievement pop-ups drop in below the title bar, so they never cover its buttons. */
+.terminal-page .achievement-toasts {
+  top: calc(56px + env(safe-area-inset-top));
+}

@@ -1,4 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+/* Geist, served from this site rather than Google Fonts: no extra connections
+   before the page can draw, and visitors' browsers don't contact Google. One
+   variable font file per family covers every weight; browsers only download
+   the character sets a page uses. */
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
 @import './theme.css';
 
 *,

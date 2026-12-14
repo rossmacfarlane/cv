@@ -5,6 +5,11 @@ export const cvData = {
     summary:
       "Staff Software Engineer at FanDuel, leading React Native development for sportsbook and casino apps used by millions of people on iOS and Android. I've been building software since 2009, across desktop, web, cross-platform mobile and native Android, and now focus on mobile architecture, mentoring engineers, and helping teams ship reliable releases.",
     location: "Dunfermline, Scotland",
+    // Shown in "At a glance" at the top of the classic site.
+    focus: "Mobile apps in React Native, mobile architecture, and mentoring engineers",
+    // Optional: the kind of role you're open to, e.g. "Staff or Principal mobile roles, remote or Edinburgh".
+    // Leave empty to hide the line.
+    lookingFor: "",
     email: "rsmacfarlane88@gmail.com",
     linkedin: "https://www.linkedin.com/in/ross-macfarlane-65616122/",
     github: "https://github.com/rossmacfarlane",
