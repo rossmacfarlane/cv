@@ -30,6 +30,7 @@ export const ACHIEVEMENTS = [
   { id: 'multiverse', icon: '🌌', title: 'Multiverse', description: 'Found every ending in the Story', hint: 'Every wrong turn in the Story has its own ending. Find them all' },
   { id: 'explorer', icon: '🗺️', title: 'Explorer', description: 'Visited every stop on the Map', hint: 'Follow the route on the Map to the end' },
   { id: 'nessie', icon: '🦕', title: 'Believer', description: 'Spotted Nessie', hint: 'Keep an eye on Loch Ness, on the Map' },
+  { id: 'dj', icon: '🎧', title: 'DJ', description: 'Played every track in Music', hint: 'Press play on everything in the Music app' },
   { id: 'completionist', icon: '🏆', title: 'Completionist', description: 'Found every other secret', hint: 'Find all the others' },
 ];
 

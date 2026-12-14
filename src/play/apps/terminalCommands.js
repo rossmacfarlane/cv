@@ -65,7 +65,7 @@ const FILES = {
   'projects/': null,
 };
 
-const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'map', 'photos', 'story', 'trophies', 'settings', 'mail'];
+const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'map', 'photos', 'music', 'story', 'trophies', 'settings', 'mail'];
 
 // `sound on`, `haptics off`, or just `sound` to see where it's at.
 const toggleFeedback = (key, name, icon, args) => {

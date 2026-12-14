@@ -51,13 +51,13 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
   - Working **side buttons** on the desktop phone: lock, screen off, volume (with a volume pill). Five quick presses of the side button (or `sos` in the terminal) call **Emergency Stack Overflow**. 🆘 Stack Overflow
   - The **tab title** asks you to come back when you switch tabs, on both sites. 👋 Don't go!
   - A custom **404 page** in terminal style, with a "did you mean…?" guess. 🧭 Off the map
-- [x] **Achievements**: 28 secrets across the site, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/28 secrets found" on the classic site
+- [x] **Achievements**: 29 secrets across the site, a pop-up for each one found, a **Trophies** app with hints for locked ones, an `achievements` terminal command, and "🏆 0/29 secrets found" on the classic site
 - [x] **Snake in the terminal**: `snake` / `play snake` (or the shortcut button). Arrow keys or WASD on a keyboard; on phones, an on-screen D-pad or swipe on the board. P pauses, Q/Esc quits, and it speeds up as you eat. Best score is remembered, and scoring 10 unlocks the 🐍 Snake charmer achievement
 - [x] **"Do a barrel roll"**: type it anywhere on the classic site (or `do a barrel roll` in the terminal) and the page spins 360°. Unlocks 🌀 Do a barrel roll!
 - [x] **Gravity mode**: type `gravity` on the classic site (or run `gravity` in the Play terminal) and everything on screen falls and can be thrown around; Escape or "Put it back" restores it. Physics (matter-js) loads only when it's used. Unlocks 🍎 Newton was right
 - [x] **8-bit mode**: type `8bit` (or `insert coin`) on the classic site, or run `8bit` in the Play terminal: pixel font, retro palette, chunky borders, scanlines, and the photo and logos redrawn as pixels. Escape or EXIT turns it off. Unlocks 👾 Insert coin
 - [x] **Photos** app (December 2026): a library grid, albums and favourites, and a full-screen viewer with swipe and arrow keys. Only the profile photo for now; drop images into `src/play/photos` (see the README there) and they appear automatically
-- [ ] A **Music** app ("what I'm listening to while coding")
+- [x] **Music** app (December 2026): Play mode FM, four original tracks (lo-fi, chiptune, synthwave, upbeat) generated live with Web Audio, with play/pause, skip, seek, volume and a visualiser. Playing them all unlocks 🎧 DJ. Songs you like can be listed in `src/play/music/picks.js`
 
 ## Phase 4: Classic site polish
 
