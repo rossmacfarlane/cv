@@ -9,6 +9,7 @@ import Trophies from './Trophies';
 import Settings from './Settings';
 import Story from './Story';
 import MapApp from './Map';
+import Photos from './Photos';
 
 // Every app on the home screen. `colors` sets the icon's gradient;
 // `textIcon` shows the icon as text rather than an emoji; `laptop` opens
@@ -22,6 +23,7 @@ export const APPS = [
   { id: 'school', name: 'School', icon: '🎓', colors: ['#38bdf8', '#0369a1'], component: School },
   { id: 'terminal', name: 'Terminal', icon: '>_', textIcon: true, laptop: true, colors: ['#374151', '#030712'], component: Terminal },
   { id: 'map', name: 'Map', icon: '🗺️', fullBleed: true, colors: ['#4ade80', '#15803d'], component: MapApp },
+  { id: 'photos', name: 'Photos', icon: '🌄', fullBleed: true, colors: ['#fdba74', '#db2777'], component: Photos },
   { id: 'story', name: 'Story', icon: '📖', colors: ['#fb7185', '#be123c'], component: Story },
   { id: 'trophies', name: 'Trophies', icon: '🏆', colors: ['#fcd34d', '#b45309'], component: Trophies },
   { id: 'settings', name: 'Settings', icon: '⚙️', colors: ['#9ca3af', '#4b5563'], component: Settings },
