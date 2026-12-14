@@ -273,6 +273,130 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* "At a glance": the quick read for recruiters, under the stats. */
+.glance {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.glance-title {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.glance-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.glance-list > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.glance-list dt {
+  color: var(--text-3);
+  font-size: var(--font-size-sm);
+}
+
+.glance-list dd {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.glance-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glance-stack li {
+  padding: 2px 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.glance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.glance-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.glance-button:hover {
+  border-color: var(--accent);
+}
+
+.glance-button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+}
+
+.glance-button.primary:hover {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
+}
+
+.glance-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.glance-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 560px) {
+  .glance {
+    padding: 16px;
+  }
+
+  .glance-list > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .glance-button {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
 /* ---------- Experience and education ---------- */
 
 .jobs {
@@ -338,10 +462,6 @@
   color: var(--text-3);
   font-family: var(--font-mono);
   font-size: 12.5px;
-}
-
-.duration {
-  opacity: 0.85;
 }
 
 .job-summary {
@@ -988,6 +1108,7 @@ html.gravity .topbar {
   --text-3: #83769c;
   --border: #fff1e8;
   --accent: #ffec27;
+  --on-accent: #000000;
   --accent-strong: #ffa300;
   --accent-soft: #7e2553;
   --logo-bg: #fff1e8;
@@ -1142,6 +1263,11 @@ html.eight-bit body::after {
 /* ---------- Print / PDF ---------- */
 
 @media print {
+  /* The PDF's header already covers the quick view, and it keeps the PDF to 4 pages. */
+  .glance {
+    display: none;
+  }
+
   :root,
   :root[data-theme] {
     --bg: #fff;

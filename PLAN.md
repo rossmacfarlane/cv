@@ -68,6 +68,8 @@ There are two versions of the site, and both read from `src/data/cvData.js`:
 - [x] Content refresh (December 2026): new summary, tighter job bullets, consistent locations, typo fixes, jobs in date order
 - [x] Privacy-friendly visitor stats with GoatCounter (no cookies; skips Do Not Track). Counts page views, Play mode apps opened, terminal commands used, PDF downloads and secrets found. Off until a site code is set in `src/utils/analytics.js`
 - [x] Light/dark theme toggle (follows the system until you pick one, and remembers it)
+- [x] **At a glance** (December 2026): a quick-read panel under About for recruiters (current role, years of experience, focus, location, core stack) with Download PDF and Email buttons. Set `about.lookingFor` in cvData to add an "Open to" line. Website only; the PDF keeps its 4 pages
+- [x] **Speed and accessibility pass** (December 2026), checked with Lighthouse: fonts served from the site instead of Google Fonts, Map/Story/Music/Photos load only when opened (Play mode's first load is 19% smaller), stronger contrast for grey text, bigger tap targets in the terminal, and achievement pop-ups kept clear of the terminal's buttons. Every page scores 97+ for performance and 100 for accessibility, best practices and SEO
 
 ## Backlog: other creative ideas
 

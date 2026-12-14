@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { APPS, findApp } from './apps';
 import LockScreen from './LockScreen';
 import HomeScreen from './HomeScreen';
@@ -229,7 +229,9 @@ const PlayApp = () => {
                   <span className="app-header-spacer" />
                 </header>
                 <div className={`app-body ${app.fullBleed ? 'full-bleed' : ''}`}>
-                  <AppComponent openApp={openApp} goHome={goHome} />
+                  <Suspense fallback={<p className="app-loading">Loading…</p>}>
+                    <AppComponent openApp={openApp} goHome={goHome} />
+                  </Suspense>
                 </div>
               </section>
             )}

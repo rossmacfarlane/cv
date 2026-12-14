@@ -4,9 +4,7 @@ import { cvData } from '../data/cvData';
 import { getAssetUrl } from '../utils/logoUtils';
 import { useTheme } from '../utils/theme';
 import Icon from './Icon';
-import { PDF_FILE, PDF_URL, prettyUrl } from '../utils/cvPdf';
-import { unlock } from '../utils/achievements';
-import { track } from '../utils/analytics';
+import { PDF_FILE, PDF_URL, onPdfClick, prettyUrl } from '../utils/cvPdf';
 
 const SECTIONS = [
   { id: 'about', label: 'About' },
@@ -24,16 +22,6 @@ const TAP_GAP_MS = 1500;
 const PLAY_URL = `${import.meta.env.BASE_URL}play/`;
 const TERMINAL_URL = `${import.meta.env.BASE_URL}terminal/`;
 const SITE_URL = 'https://rossmacfarlane.github.io/cv/';
-
-// The PDF is made when the site is built, so in development fall back to printing.
-const onPdfClick = (e) => {
-  unlock('pdf');
-  track('pdf-download', 'Downloaded the PDF');
-  if (import.meta.env.DEV) {
-    e.preventDefault();
-    window.print();
-  }
-};
 
 /** Which section is on screen, for highlighting the nav. */
 const useActiveSection = () => {

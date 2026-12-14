@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import Messages from './Messages';
 import Career from './Career';
 import Skills from './Skills';
@@ -7,10 +8,13 @@ import Mail from './Mail';
 import Terminal from './Terminal';
 import Trophies from './Trophies';
 import Settings from './Settings';
-import Story from './Story';
-import MapApp from './Map';
-import Photos from './Photos';
-import Music from './Music';
+
+// The bigger, less-visited apps load only when opened, to keep Play mode's
+// first load small.
+const Story = lazy(() => import('./Story'));
+const MapApp = lazy(() => import('./Map'));
+const Photos = lazy(() => import('./Photos'));
+const Music = lazy(() => import('./Music'));
 
 // Every app on the home screen. `colors` sets the icon's gradient;
 // `textIcon` shows the icon as text rather than an emoji; `laptop` opens
