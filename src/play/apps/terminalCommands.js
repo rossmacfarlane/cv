@@ -7,6 +7,7 @@ import { APPEARANCES, loadAppearance } from '../appearance';
 import { canVibrate, loadFeedback } from '../feedback';
 import { PDF_FILE, PDF_URL } from '../../utils/cvPdf';
 import { cvTextLines } from '../../utils/cvText';
+import { PLACE, forecast } from './weatherData';
 
 // Each command returns { lines, action, achievement }.
 // A line is a string, or { text, tone } (tone: 'accent' | 'muted' | 'error' | 'bullet' | 'help'),
@@ -65,7 +66,7 @@ const FILES = {
   'projects/': null,
 };
 
-const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'map', 'photos', 'music', 'story', 'trophies', 'settings', 'mail'];
+const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'map', 'photos', 'music', 'weather', 'story', 'trophies', 'settings', 'mail'];
 
 // `sound on`, `haptics off`, or just `sound` to see where it's at.
 const toggleFeedback = (key, name, icon, args) => {
@@ -404,6 +405,16 @@ const commands = {
     args[0]?.toLowerCase() === 'roll'
       ? { lines: ['🌀 Wheeee!'], action: { barrelRoll: true } }
       : { lines: [{ text: 'barrel: of laughs? 🛢️', tone: 'error' }] },
+
+  weather: () => {
+    const { current, high, low } = forecast(new Date());
+    return {
+      lines: [
+        `${current.icon}  ${PLACE}: ${current.temp}°, ${current.name.toLowerCase()}. H:${high}° L:${low}°`,
+        { text: 'Chance of rain: 100%. Same as always.', tone: 'muted' },
+      ],
+    };
+  },
 
   coffee: () => ({ lines: ['☕ Brewing… done. Productivity +10%.'], achievement: 'coffee' }),
 

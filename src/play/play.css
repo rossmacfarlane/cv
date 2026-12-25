@@ -3624,3 +3624,244 @@ html.barrel-roll .desk {
     opacity: 0;
   }
 }
+
+/* Weather: always drizzle in Dunfermline. */
+.weather-app {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  background: linear-gradient(180deg, #56657a 0%, #3b4859 45%, #263140 100%);
+  transition: background 1.2s ease;
+}
+
+.weather-app.sunny {
+  background: linear-gradient(180deg, #4a8fd8 0%, #3a74b8 50%, #2c5a92 100%);
+}
+
+.weather-rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.weather-rain span {
+  position: absolute;
+  top: -20px;
+  width: 1.5px;
+  height: 16px;
+  border-radius: 1px;
+  background: linear-gradient(transparent, rgba(220, 232, 255, 0.55));
+  transform: rotate(12deg);
+  animation: weather-fall linear infinite;
+}
+
+@keyframes weather-fall {
+  to {
+    transform: translate(-90px, 720px) rotate(12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-rain {
+    display: none;
+  }
+}
+
+.weather-scroll {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  padding: 12px 14px calc(36px + env(safe-area-inset-bottom));
+}
+
+.weather-now {
+  padding: 8px 0 18px;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+}
+
+.weather-now p {
+  margin: 0;
+}
+
+.weather-place {
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.weather-temp {
+  font-size: 4.6rem;
+  font-weight: 200;
+  line-height: 1;
+}
+
+.weather-condition {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.weather-range {
+  margin-top: 2px !important;
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.weather-note {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.weather-card {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.32);
+  backdrop-filter: blur(6px);
+}
+
+.weather-card-title {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.weather-hours {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.weather-hours li {
+  display: flex;
+  flex: 0 0 44px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.weather-hour {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.weather-icon {
+  font-size: 1.2rem;
+}
+
+.weather-days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weather-days li {
+  display: grid;
+  grid-template-columns: 3.4em 1.8em 2.2em 1fr 2.2em;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.weather-days li + li {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.weather-days li.sun-day {
+  color: #fde68a;
+}
+
+.weather-lo {
+  opacity: 0.7;
+  text-align: right;
+}
+
+.weather-days li > :last-child {
+  text-align: right;
+}
+
+.weather-bar {
+  position: relative;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.weather-bar span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #7dd3fc, #a5f3fc);
+}
+
+.sun-day .weather-bar span {
+  background: linear-gradient(90deg, #fde047, #fb923c);
+}
+
+.weather-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.weather-tile {
+  margin: 0;
+}
+
+.weather-tile-value {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.weather-tile-note {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.weather-refresh {
+  display: block;
+  min-height: 36px;
+  margin: 6px auto 0;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.weather-refresh:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.weather-status {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.weather-source {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  text-align: center;
+  opacity: 0.7;
+}
