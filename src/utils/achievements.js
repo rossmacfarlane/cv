@@ -32,6 +32,7 @@ export const ACHIEVEMENTS = [
   { id: 'nessie', icon: '🦕', title: 'Believer', description: 'Spotted Nessie', hint: 'Keep an eye on Loch Ness, on the Map' },
   { id: 'dj', icon: '🎧', title: 'DJ', description: 'Played every track in Music', hint: 'Press play on everything in the Music app' },
   { id: 'optimist', icon: '🌤️', title: 'Optimist', description: 'Refreshed the weather until the sun came out', hint: 'The forecast in Weather is grim. Keep checking' },
+  { id: 'hired', icon: '📞', title: 'Nailed the phone screen', description: 'Took the recruiter’s call all the way to the end', hint: 'Answer the phone when it rings. Or ring back' },
   { id: 'completionist', icon: '🏆', title: 'Completionist', description: 'Found every other secret', hint: 'Find all the others' },
 ];
 

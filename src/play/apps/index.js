@@ -8,6 +8,7 @@ import Mail from './Mail';
 import Terminal from './Terminal';
 import Trophies from './Trophies';
 import Settings from './Settings';
+import Phone from './Phone';
 
 // The bigger, less-visited apps load only when opened, to keep Play mode's
 // first load small.
@@ -35,6 +36,7 @@ export const APPS = [
   { id: 'story', name: 'Story', icon: '📖', colors: ['#fb7185', '#be123c'], component: Story },
   { id: 'trophies', name: 'Trophies', icon: '🏆', colors: ['#fcd34d', '#b45309'], component: Trophies },
   { id: 'settings', name: 'Settings', icon: '⚙️', colors: ['#9ca3af', '#4b5563'], component: Settings },
+  { id: 'phone', name: 'Phone', icon: '📞', colors: ['#4ade80', '#16a34a'], component: Phone },
   { id: 'mail', name: 'Mail', icon: '✉️', colors: ['#60a5fa', '#2563eb'], component: Mail },
 ];
 
