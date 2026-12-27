@@ -7,6 +7,7 @@ import { APPEARANCES, loadAppearance } from '../appearance';
 import { canVibrate, loadFeedback } from '../feedback';
 import { PDF_FILE, PDF_URL } from '../../utils/cvPdf';
 import { cvTextLines } from '../../utils/cvText';
+import { PLACE, forecast } from './weatherData';
 
 // Each command returns { lines, action, achievement }.
 // A line is a string, or { text, tone } (tone: 'accent' | 'muted' | 'error' | 'bullet' | 'help'),
@@ -65,7 +66,7 @@ const FILES = {
   'projects/': null,
 };
 
-const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'map', 'photos', 'music', 'story', 'trophies', 'settings', 'mail'];
+const APP_IDS = ['messages', 'career', 'skills', 'projects', 'school', 'map', 'photos', 'music', 'weather', 'phone', 'story', 'trophies', 'settings', 'mail'];
 
 // `sound on`, `haptics off`, or just `sound` to see where it's at.
 const toggleFeedback = (key, name, icon, args) => {
@@ -120,7 +121,7 @@ const forStandalone = (name, result) => {
     const kept = result.lines.filter((l) => !(typeof l === 'string' && l.startsWith('Opening ')));
     return { ...result, lines: [...kept, ...commands[instead]().lines], action: undefined };
   }
-  if (action.wallpaper || action.appearance || action.sos || action.feedback) return phoneOnly(name);
+  if (action.wallpaper || action.appearance || action.sos || action.call || action.feedback) return phoneOnly(name);
   if (action.exit) return { lines: ['logout', { text: 'Connection to cv closed.', tone: 'muted' }], action: { logout: true } };
   return result;
 };
@@ -231,6 +232,8 @@ const commands = {
   }),
 
   story: () => ({ lines: ['📖 Opening the Story… it starts in 2009.'], action: { open: 'story' } }),
+
+  call: () => ({ lines: ['📞 Someone wants a word… (look at the phone)'], action: { call: true } }),
 
   sos: () => ({ lines: ['🆘 Calling Emergency Stack Overflow… (look at the phone)'], action: { sos: true } }),
 
@@ -404,6 +407,16 @@ const commands = {
     args[0]?.toLowerCase() === 'roll'
       ? { lines: ['🌀 Wheeee!'], action: { barrelRoll: true } }
       : { lines: [{ text: 'barrel: of laughs? 🛢️', tone: 'error' }] },
+
+  weather: () => {
+    const { current, high, low } = forecast(new Date());
+    return {
+      lines: [
+        `${current.icon}  ${PLACE}: ${current.temp}°, ${current.name.toLowerCase()}. H:${high}° L:${low}°`,
+        { text: 'Chance of rain: 100%. Same as always.', tone: 'muted' },
+      ],
+    };
+  },
 
   coffee: () => ({ lines: ['☕ Brewing… done. Productivity +10%.'], achievement: 'coffee' }),
 

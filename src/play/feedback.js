@@ -137,6 +137,15 @@ const SOUNDS = {
     haptic: [200, 100, 200, 100, 200],
     play: (c) => [0, 0.25, 0.5].forEach((start) => tone(c, { from: 960, start, length: 0.18, type: 'square', volume: 0.25 })),
   },
+  ring: {
+    haptic: [400, 200, 400],
+    play: (c) =>
+      [0, 0.45].forEach((start) => {
+        for (let i = 0; i < 8; i += 1) {
+          tone(c, { from: i % 2 ? 1180 : 940, start: start + i * 0.045, length: 0.045, volume: 0.3 });
+        }
+      }),
+  },
   eat: { haptic: 15, play: (c) => tone(c, { from: 660, to: 990, length: 0.06, type: 'square', volume: 0.25 }) },
   crash: {
     haptic: [80, 40, 120],

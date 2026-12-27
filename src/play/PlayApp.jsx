@@ -16,6 +16,8 @@ import { useAppearance } from './appearance';
 import { feedback, loadFeedback, setFeedback } from './feedback';
 import { SideButtons, VolumeHud } from './SideButtons';
 import SosOverlay from './SosOverlay';
+import CallOverlay from './CallOverlay';
+import { loadLastCall, saveLastCall } from './callStore';
 import { track } from '../utils/analytics';
 
 const CLASSIC_URL = import.meta.env.BASE_URL;
@@ -27,6 +29,9 @@ const appFromHash = () => findApp(window.location.hash.slice(1))?.id ?? null;
 // The classic site's Konami code sends people here with `?konami`.
 const cameFromKonami = () => new URLSearchParams(window.location.search).has('konami');
 
+// How long on the home screen before the recruiter rings by itself.
+const RING_AFTER = 40000;
+
 const PlayApp = () => {
   const now = useClock();
   const wallpaper = useWallpaper();
@@ -36,6 +41,7 @@ const PlayApp = () => {
   const [unread, setUnread] = useState(true);
   const [screenOff, setScreenOff] = useState(false);
   const [sos, setSos] = useState(false);
+  const [calling, setCalling] = useState(false);
   const [volumeShownAt, setVolumeShownAt] = useState(null);
   const powerPresses = useRef([]);
   const pushedHash = useRef(false);
@@ -127,6 +133,24 @@ const PlayApp = () => {
     return () => window.removeEventListener('play-sos', onSos);
   }, []);
   const closeSos = useCallback(() => setSos(false), []);
+
+  // A recruiter rings: once by itself, a while after the visitor has been
+  // looking around the home screen; any time from the Phone app or `call`.
+  useEffect(() => {
+    const onCall = () => setCalling(true);
+    window.addEventListener('play-call', onCall);
+    return () => window.removeEventListener('play-call', onCall);
+  }, []);
+  useEffect(() => {
+    if (locked || appId || calling || sos || loadLastCall()) return undefined;
+    const id = setTimeout(() => setCalling(true), RING_AFTER);
+    return () => clearTimeout(id);
+  }, [locked, appId, calling, sos]);
+  const endCall = useCallback((outcome) => {
+    saveLastCall(outcome);
+    setCalling(false);
+    feedback('close');
+  }, []);
 
   // Every app opened counts towards "Tourist".
   useEffect(() => {
@@ -242,6 +266,7 @@ const PlayApp = () => {
 
             {volumeShownAt && <VolumeHud key={volumeShownAt} />}
             {sos && <SosOverlay onClose={closeSos} />}
+            {calling && !sos && <CallOverlay onEnd={endCall} />}
             {screenOff && (
               <button type="button" className="screen-off" onClick={() => setScreenOff(false)} aria-label="Wake the phone" />
             )}

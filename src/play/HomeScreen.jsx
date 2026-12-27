@@ -26,6 +26,7 @@ const REFUSALS = {
   settings: 'Then how would you change it back?',
   messages: "I'd miss our chats.",
   mail: 'Then how would you offer me a job?',
+  phone: 'Then how would a recruiter reach you?',
 };
 const refusalFor = (app) => REFUSALS[app.id] ?? 'This app is load-bearing. Better leave it.';
 
@@ -97,9 +98,9 @@ const RemoveAlert = ({ app, onClose }) => {
 const HomeScreen = ({ apps, onOpen, unread, classicUrl, hidden }) => {
   const { about } = cvData;
   const photo = getAssetUrl(about.profilePicture);
-  const dockIds = ['messages', 'mail'];
+  const dockIds = ['phone', 'messages', 'mail'];
   const gridApps = apps.filter((app) => !dockIds.includes(app.id));
-  const dockApps = apps.filter((app) => dockIds.includes(app.id));
+  const dockApps = dockIds.map((id) => apps.find((app) => app.id === id)).filter(Boolean);
 
   // Jiggle mode: hold an app (or right-click it) to make them all wiggle.
   const [jiggling, setJiggling] = useState(false);
